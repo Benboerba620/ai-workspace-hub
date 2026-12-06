@@ -20,7 +20,13 @@ EXCLUDED_DIR_NAMES = {"__pycache__", ".ruff_cache", ".pytest_cache", ".mypy_cach
 EXCLUDED_FILE_NAMES = {".DS_Store", ".coverage"}
 
 
+# 用户自己 clone 的独立项目（INSTALL-FOR-AI.md Step 6.5），不属于 Hub 受管文件，升级时既不复制也不覆盖
+EXCLUDED_PREFIXES = {("tools", "value-reversion")}
+
+
 def is_excluded(path: Path) -> bool:
+    if tuple(path.parts[:2]) in EXCLUDED_PREFIXES:
+        return True
     if any(part in EXCLUDED_DIR_NAMES for part in path.parts):
         return True
     if path.suffix in {".pyc", ".pyo"} or path.name in EXCLUDED_FILE_NAMES:

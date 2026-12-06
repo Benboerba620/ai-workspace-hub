@@ -91,6 +91,7 @@ export default function HomePage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [libraryError, setLibraryError] = useState('');
+  const [libraryLoaded, setLibraryLoaded] = useState(false);
   const [query, setQuery] = useState('');
   const [group, setGroup] = useState('all');
   const [visibleCount, setVisibleCount] = useState(60);
@@ -117,7 +118,14 @@ export default function HomePage() {
   const remote = Boolean(cockpit?.baseUrl);
   const demo = !remote && workspace?.mode.demoMode;
 
-  const go = (next: View) => { setView(next); history.replaceState(null, '', `#/${next}`); window.scrollTo({ top: 0 }); };
+  const go = (next: View) => { setView(next); if (location.hash !== `#/${next}`) history.pushState(null, '', `#/${next}`); window.scrollTo({ top: 0 }); };
+  useEffect(() => {
+    // 地址栏里的 #/页面 和浏览器的后退键都能切页
+    const onHash = () => { const next = NAV.find((n) => `#/${n.id}` === location.hash)?.id; if (next) setView(next); };
+    window.addEventListener('hashchange', onHash);
+    window.addEventListener('popstate', onHash);
+    return () => { window.removeEventListener('hashchange', onHash); window.removeEventListener('popstate', onHash); };
+  }, []);
 
   const refresh = useCallback(async () => {
     setLoading(true);
@@ -133,9 +141,9 @@ export default function HomePage() {
     const id = ++libraryRequest.current;
     try {
       const result = await get<Library>(`/api/library?q=${encodeURIComponent(keyword)}`);
-      if (id === libraryRequest.current) { setLibrary(result); setLibraryError(''); }
+      if (id === libraryRequest.current) { setLibrary(result); setLibraryError(''); setLibraryLoaded(true); }
     } catch {
-      if (id === libraryRequest.current) { setLibrary({ total: 0, docs: [] }); setLibraryError('材料列表读取失败，请刷新重试。'); }
+      if (id === libraryRequest.current) { setLibrary({ total: 0, docs: [] }); setLibraryError('材料列表读取失败，请刷新重试。'); setLibraryLoaded(true); }
     }
   }, []);
   useEffect(() => {
@@ -225,10 +233,10 @@ export default function HomePage() {
   const overviewRows = (holdingRows.length ? holdingRows : market?.rows || []).slice(0, 6);
   const docs = library.docs.filter((doc) => group === 'all' || doc.group === group);
   const groups = Array.from(new Set(library.docs.map((doc) => doc.group)));
-  const asOf = signals?.asOf || market?.generatedAt?.slice(0, 10) || workspace?.generatedAt?.slice(0, 10) || null;
+  const marketDate = market?.generatedAt?.slice(0, 10) || null;
 
-  const topRow = (title: string, extra?: ReactElement) => <div className="top-row">
-    <div className="page-title-wrap"><h1 className="page-title">{title}</h1>{asOf && <span className="date-tag num">数据日期 {asOf}</span>}</div>
+  const topRow = (title: string, tag?: string | null, extra?: ReactElement) => <div className="top-row">
+    <div className="page-title-wrap"><h1 className="page-title">{title}</h1>{tag && <span className="date-tag num">{tag}</span>}</div>
     <div className="top-actions">
       {demo && <output className="demo-banner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9" /><path d="M12 8v5" /><path d="M12 16h.01" /></svg><span>演示模式：行情、持仓和材料均为虚构示例</span></output>}
       {remote && <output className={cockpit?.connected ? 'live-banner' : 'demo-banner'}><span>{cockpit?.connected ? '已连接现有驾驶舱 · 只读' : '驾驶舱连接失败，未用演示内容替代'}</span></output>}
@@ -318,7 +326,7 @@ export default function HomePage() {
       {error && <p className="alert-line" role="alert">{error}</p>}
 
       {view === 'overview' && <section className="page active">
-        {topRow('总览')}
+        {topRow('总览', marketDate && `行情 ${marketDate}`)}
         {remote && cockpit?.portfolio && <div className="summary-strip">
           <div><span>总资产 · CNY</span><strong className="num">{num(cockpit.portfolio.navCny, 0)}</strong></div>
           <div><span>现金比例</span><strong className="num">{cockpit.portfolio.cashPct == null ? '—' : `${cockpit.portfolio.cashPct.toFixed(1)}%`}</strong></div>
@@ -327,7 +335,7 @@ export default function HomePage() {
         </div>}
         <div className="grid-overview">
           <div className="card">
-            <div className="card-head"><h2 className="card-title">{holdingRows.length ? '持仓' : '行情'} <span className="card-sub">{holdingRows.length ? `${holdingRows.length} 只` : '还没有持仓记录，先显示关注名单'}</span></h2><button className="link-btn" type="button" onClick={() => go('market')}>去市场页 →</button></div>
+            <div className="card-head"><h2 className="card-title">{holdingKeys.size ? '持仓' : '行情'} <span className="card-sub">{holdingKeys.size ? `${holdingKeys.size} 只${holdingRows.length < holdingKeys.size ? `，其中 ${holdingKeys.size - holdingRows.length} 只没有行情快照，见市场页「持仓」` : ''}` : '没有持仓记录，先显示行情名单'}</span></h2><button className="link-btn" type="button" onClick={() => go('market')}>去市场页 →</button></div>
             {marketTable(overviewRows, true)}
           </div>
           <div className="card">
@@ -349,12 +357,12 @@ export default function HomePage() {
             <span className="material-left"><span className={`pill ${CAT_CLASS[doc.group] || 'cat-wiki'}`}>{LABELS[doc.group] || doc.group}</span><span className="material-title" title={doc.title}>{doc.title}</span></span>
             <span className="material-date num">{doc.date?.slice(5, 10) || ''}</span>
           </button>)}</div>
-          {!library.docs.length && <div className="empty-line muted">{libraryError || (loading ? '正在读取材料…' : '还没有材料')}</div>}
+          {!library.docs.length && <div className="empty-line muted">{libraryError || (!libraryLoaded ? '正在读取材料…' : '还没有材料')}</div>}
         </div>
       </section>}
 
       {view === 'signals' && <section className="page active">
-        {topRow('信号')}
+        {topRow('信号', signals?.asOf && `筛选数据 ${signals.asOf}`)}
         <div className="seg-bar" role="tablist" aria-label="信号来源"><button className="seg-btn active" role="tab" aria-selected="true" type="button">价值回归</button></div>
         {!hasSignals ? signalEmpty(signals) : <>
           <div className="signal-meta-bar">
@@ -383,13 +391,13 @@ export default function HomePage() {
             <div className="card-head"><h2 className="card-title">筛选结果 <span className="card-sub">通过 {finalists.length} 只，按综合分排名</span></h2></div>
             {signalTable(showAllSignals ? finalists : finalists.slice(0, 12))}
             {finalists.length > 12 && <div className="more-line"><button className="btn" type="button" onClick={() => setShowAllSignals(!showAllSignals)}>{showAllSignals ? '收起' : `展开其余 ${finalists.length - 12} 只`}</button></div>}
-            <p className="foot-note muted">「持仓里有」「关注中」按本工作区的持仓账本和行情名单对代码。数据日期 {signals?.asOf}，不是实时数据。</p>
+            <p className="foot-note muted">「持仓里有」「关注中」按本工作区的持仓账本和行情名单对代码。数据日期 {signals?.asOf}，不是实时数据。「看详情」和「打开价值回归看板」要先在价值回归文件夹运行 <code>./avr.sh</code> 打开它的看板。</p>
           </div>
         </>}
       </section>}
 
       {view === 'market' && <section className="page active">
-        {topRow('市场')}
+        {topRow('市场', marketDate && `行情 ${marketDate}`)}
         {!!market?.benchmarks.length && <div className="summary-strip">{market.benchmarks.map((item) => <div key={item.ticker}><span>{item.name}</span><strong className="num">{num(item.price)}</strong><em className={`num ${tone(item.changes[windowKey])}`}>{pct(item.changes[windowKey])}</em></div>)}</div>}
         <div className="card">
           <div className="market-controls">
@@ -398,6 +406,17 @@ export default function HomePage() {
             <div className="search-wrap compact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg><input className="input-field search-input" aria-label="搜索标的" placeholder="搜索名称或代码" value={tickerQuery} onChange={(e) => setTickerQuery(e.target.value)} /></div>
           </div>
           {market?.error && !!market.rows.length && <p className="alert-line">{market.error}</p>}
+          {marketTab === 'holdings' && <div className="table-wrap ledger"><table>
+            <thead><tr><th>持仓</th>{remote ? <><th className="th-r">仓位</th><th className="th-r">持仓浮盈</th><th className="th-r">距止损</th></> : <><th className="th-r">数量</th><th className="th-r">账本成本价</th><th>关联假设</th></>}</tr></thead>
+            <tbody>{remote ? (cockpit?.portfolio?.positions || []).map((p) => <tr key={p.ticker} className="market-row" onClick={() => void openRelated(p)}>
+              <td className="name-cell" aria-label={`${p.name} ${p.ticker}`}><div className="stock-cell"><span className="stock-name">{p.name}</span><span className="stock-code num">{p.ticker}</span></div></td>
+              <td className="td-r num">{p.weightPct == null ? '—' : `${p.weightPct.toFixed(1)}%`}</td><td className={`td-r num ${tone(p.pnlPct)}`}>{pct(p.pnlPct)}</td><td className="td-r num">{pct(p.stopDistancePct)}</td>
+            </tr>) : (workspace?.portfolio.holdings || []).map((h, i) => { const t = h.ticker || h.symbol || ''; const n = h.name || t || '标的'; return <tr key={t || i} className="market-row" onClick={() => void openRelated({ ticker: t, name: n })}>
+              <td className="name-cell" aria-label={`${n} ${t}`}><div className="stock-cell"><span className="stock-name">{n}</span><span className="stock-code num">{t}</span></div></td>
+              <td className="td-r num">{h.quantity || h.shares || '—'}</td><td className="td-r num">{h.avg_cost || h.average_cost || '—'}</td><td>{h.hypothesis_id || h.hypothesis || '—'}</td>
+            </tr>; })}</tbody>
+          </table>{!(remote ? cockpit?.portfolio?.positions.length : workspace?.portfolio.holdings.length) && <div className="empty-line muted">没有持仓记录。</div>}
+          <p className="foot-note muted">{remote ? '持仓来自现有驾驶舱。' : '持仓读取自 portfolio/holdings.csv；成本价是账本记的，和下面的行情价分开看。'}下面是这些持仓的行情快照。</p></div>}
           {marketTable(rows)}
           <p className="foot-note muted">行情生成：{date(market?.generatedAt)} · 历史快照，不是实时行情。点一行看这只股票的关联材料。</p>
         </div>
@@ -431,7 +450,7 @@ export default function HomePage() {
               }}>{content.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/, '')}</Markdown></article>}
             </div> : <div className="card">
               <div className="search-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg><input className="input-field search-input" aria-label="搜索材料" placeholder="搜索标题或文件路径" value={query} onChange={(e) => { setQuery(e.target.value); setVisibleCount(60); }} /></div>
-              {docList(docs.slice(0, visibleCount), libraryError || (loading ? '正在读取材料…' : '没有符合条件的材料'))}
+              {docList(docs.slice(0, visibleCount), libraryError || (!libraryLoaded ? '正在读取材料…' : '没有符合条件的材料'))}
               {docs.length > visibleCount && <div className="more-line"><span className="muted num">已显示 {visibleCount} / {docs.length} 篇</span><button className="btn" type="button" onClick={() => setVisibleCount(visibleCount + 60)}>查看更多</button></div>}
               <p className="foot-note muted num">{docs.length} 篇{library.total > library.docs.length ? `；匹配 ${library.total} 篇，当前显示前 ${library.docs.length} 篇，输入关键词缩小范围` : ''}</p>
             </div>}
