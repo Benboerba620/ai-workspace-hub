@@ -279,6 +279,9 @@ Python 工具需要 3.10+。**Windows 用户**用 `python` 代替 `python3`，�
 **Q：安装 Hub 后，还要单独安装 daily-watchlist 或 pod2wiki 吗？**
 不需要。两套工具及其配置模板已经包含在 `tools/daily-watch/` 和 `tools/podcast/`；你只需要按用途安装可选依赖，并按 [免费数据源接入指南](DATA-SOURCES.md) 选择是否配置 key。
 
+**Q：有没有现成的策略看板可以参考？**
+有一个独立的演示项目 [ah-value-reversion](https://github.com/Benboerba620/ah-value-reversion)：A 股和港股的价值回归筛选、AI 原因卡和网格回放，数据用免费的 AKShare，规则交给 AI 用大白话改。它单独安装，不依赖 Hub。
+
 **Q：wiki 越来越大怎么办？**
 用 Obsidian 打开 `wiki/` 目录做可视化管理，或让 AI agent 帮你整理归档。
 
