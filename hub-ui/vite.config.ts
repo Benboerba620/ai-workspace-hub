@@ -11,6 +11,7 @@ import { readWorkspace } from './lib/workspace-reader.ts';
 import { localReference } from './lib/document-links.ts';
 import { relatedDocuments } from './lib/related-documents.ts';
 import { readMarket } from './lib/market-reader.ts';
+import { readValueSignals } from './lib/value-reversion.ts';
 
 const defaultRoot = fileURLToPath(new URL('./sample-workspace', import.meta.url));
 let workspaceRoot = process.env.HUB_WORKSPACE_ROOT ? path.resolve(process.env.HUB_WORKSPACE_ROOT) : defaultRoot;
@@ -36,7 +37,7 @@ function install(server: ViteDevServer | PreviewServer) {
       send(response, 403, { error: '只接受本机同源请求' }); return;
     }
     const url = new URL(request.url || '/', 'http://localhost');
-    if (!['/settings','/workspace','/market','/library','/file','/cockpit-summary','/cockpit-file','/related','/asset'].includes(url.pathname)) {
+    if (!['/settings','/workspace','/market','/library','/file','/cockpit-summary','/cockpit-file','/related','/asset','/signals'].includes(url.pathname)) {
       send(response, 404, { error: '接口不存在' }); return;
     }
     if (request.method !== 'GET' && !(url.pathname === '/settings' && request.method === 'POST')) {
@@ -72,6 +73,8 @@ function install(server: ViteDevServer | PreviewServer) {
         response.setHeader('X-Content-Type-Options', 'nosniff');
         response.setHeader('Cache-Control', 'no-store');
         response.end(await readFile(file));
+      } else if (url.pathname === '/signals') {
+        send(response, 200, await readValueSignals(workspaceRoot));
       } else if (url.pathname === '/workspace') {
         send(response, 200, await readWorkspace(workspaceRoot));
       } else if (url.pathname === '/market') {

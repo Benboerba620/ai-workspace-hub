@@ -38,6 +38,7 @@ my-ai-workspace/
 ├── config/
 ├── tools/podcast/（含 scripts/ examples/ .env.example requirements.txt）
 ├── tools/daily-watch/（含 scripts/ config-examples/ templates/ requirements.txt）
+├── tools/value-reversion/（可选，Step 6.5 装；独立仓库 ah-value-reversion）
 ├── system/interfaces/ / integrations/ / skills/ / scripts/ / templates/
 └── requirements.txt / requirements-pdf.txt
 ```
@@ -295,6 +296,37 @@ python3 "{用户工作区}/tools/daily-watch/scripts/check_setup.py"
 
 Longbridge 不是上述脚本的环境变量数据源。它是独立 Agent Skill/CLI/MCP；用户需要时，按[官方安装说明](https://open.longbridge.com/zh-CN/skill/)另行安装和授权，可用于 screen / research 的行情查询。
 
+### Step 6.5：可选——网页看板和价值回归信号
+
+问用户一个问题：要不要装网页看板？看板在浏览器里看持仓行情、读材料，「信号」页显示 A 股和港股里估值处于自己 10 年低位、现金流过关的公司。默认：主要用途是股票研究、且跟踪 A 股或港股的，推荐装；其他用途跳过。
+
+**1. 价值回归（Python，给「信号」页供数据）**
+
+价值回归是独立项目 [ah-value-reversion](https://github.com/Benboerba620/ah-value-reversion)，代码不复制进 Hub，装在工作区的 `tools/value-reversion/`（已在 `.gitignore` 里，它自己是一个 git 仓库，以后在里面 `git pull` 升级）：
+
+```bash
+git clone https://github.com/Benboerba620/ah-value-reversion.git "{用户工作区}/tools/value-reversion"
+cd "{用户工作区}/tools/value-reversion"
+bash install.sh --no-serve          # Windows：set AVR_NO_SERVE=1 后运行 install.bat
+```
+
+装好自带一份 350 只股票的真实数据快照（不是实时数据），不用等下载。之后告诉用户：在 `tools/value-reversion/` 里运行 `./avr.sh run` 更新到最新数据（约 5 分钟），或 `./avr.sh daily --schedule` 设成每个工作日 18:30 自动更新。它自己的看板是 `./avr.sh`（http://127.0.0.1:8765），「信号」页每行的「看详情」会跳到那里。
+
+已经单独装过价值回归的用户，不用再装一份：启动看板时设环境变量 `HUB_AVR_DIR` 指向已有的安装目录。
+
+**2. 网页看板（需要 Node.js 22.18+）**
+
+```bash
+cd "{Hub 安装源}/hub-ui"
+npm ci
+npm run build
+HUB_WORKSPACE_ROOT="{用户工作区}" npm start      # Windows PowerShell：$env:HUB_WORKSPACE_ROOT="{用户工作区}"; npm start
+```
+
+打开 http://127.0.0.1:3000/ 。没设 `HUB_WORKSPACE_ROOT` 时显示虚构的演示数据，页面顶部有「演示模式」提示。看板只读：不下单、不运行 AI、不改工作区文件。
+
+没有 Node.js 的用户先跳过这一步；价值回归自己的看板只要 Python，照样能用。
+
 ### Step 7：完成后告诉用户
 
 给用户这些可见结果：
@@ -303,7 +335,8 @@ Longbridge 不是上述脚本的环境变量数据源。它是独立 Agent Skill
 2. `tools/podcast/` 和 `tools/daily-watch/` 已就位。
 3. `check_workspace.py` 已显示 Core Mode 是否可用；如果用户还没填 API key，说明 Enhanced Mode 可之后再开。
 4. `DATA-SOURCES.md` 已就位；说明零 Key、免费档和付费档的区别，并给出用户所选市场的下一步。
-5. 如果用户用 Obsidian：`reading-hub.md` 已安装为阅读首页（需要 Obsidian 1.9+ 的 Bases 功能），每天从它开始扫新内容。
+5. 如果装了网页看板：地址 http://127.0.0.1:3000/ ，「信号」页显示价值回归结果；价值回归的数据快照日期写在信号页顶部，需要用户自己运行 `./avr.sh run` 或设定时更新。
+6. 如果用户用 Obsidian：`reading-hub.md` 已安装为阅读首页（需要 Obsidian 1.9+ 的 Bases 功能），每天从它开始扫新内容。
 
 先用一份材料确认系统能工作：
 

@@ -12,6 +12,9 @@ config/*.md
 !config/.gitkeep
 !config/README.md
 
+# 可选的价值回归项目（独立 git 仓库，INSTALL-FOR-AI.md Step 6.5 装在这里）
+/tools/value-reversion/
+
 # 回收站 / 临时
 _trash/
 _tmp/
