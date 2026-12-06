@@ -1,0 +1,12 @@
+{
+  "tasks": {
+    "demo": {
+      "title": "演示播客 · 从访谈到证据",
+      "status": "pending_agent",
+      "raw_path": "wiki/raw/demo.md",
+      "source_pages": [
+        "output/pod2wiki/demo.md"
+      ]
+    }
+  }
+}

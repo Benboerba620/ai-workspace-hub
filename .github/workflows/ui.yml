@@ -1,0 +1,29 @@
+name: Hub UI
+on:
+  push:
+    paths: ['hub-ui/**', '.github/workflows/ui.yml']
+  pull_request:
+    paths: ['hub-ui/**', '.github/workflows/ui.yml']
+permissions:
+  contents: read
+jobs:
+  ui:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    defaults:
+      run:
+        working-directory: hub-ui
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: hub-ui/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+      - run: npm test
+      - run: npm audit --audit-level=high

@@ -11,7 +11,7 @@
 [![GitHub stars](https://img.shields.io/github/stars/Benboerba620/ai-workspace-hub?style=social)](https://github.com/Benboerba620/ai-workspace-hub/stargazers)
 [![License](https://img.shields.io/github/license/Benboerba620/ai-workspace-hub)](LICENSE)
 
-[30 秒上手](#-30-秒上手) · [六大能力](#-六大能力) · [免费数据源](DATA-SOURCES.md) · [第一周怎么用](#-第一周怎么用) · [故障排查](TROUBLESHOOTING.md)
+[30 秒上手](#-30-秒上手) · [六大能力](#-六大能力) · [本地 UI](hub-ui/README.md) · [免费数据源](DATA-SOURCES.md) · [第一周怎么用](#-第一周怎么用) · [故障排查](TROUBLESHOOTING.md)
 
 ![完整流程演示：一句话安装 → Core Mode READY → 首次股票研究 → 研究偏好 → 主题假设 → 日报跟踪](docs/demo.gif)
 
@@ -21,7 +21,7 @@
 
 ---
 
-> **最近更新（2026-09-30）**：当前 Agent 可直接完成材料摘要与标签；日报显示数据来源、日期和缺失状态；安装附带免费数据源指南，daily-watch 与 podcast 均已内置。
+> **最近更新（2026-09-30）**：新增可选本地 UI，集中看盘与阅读输出材料，支持行情周期、持仓、标的关联材料和正文图片阅读；当前 Agent 可直接完成材料摘要与标签；日报显示数据来源、日期和缺失状态；安装附带免费数据源指南，daily-watch 与 podcast 均已内置。
 
 > 对话很聪明，但工作流没有记忆；今天做完，明天又从头解释。
 
@@ -30,6 +30,20 @@ AI Workspace Hub 解决这个问题。六大能力开箱即用——**核心工�
 > 📖 想先了解设计思路？看作者的公众号长文：[《从0构建 AI 协作系统（一）：从最小可运行的 MVP 开始》](https://mp.weixin.qq.com/s?__biz=MzcwNTA3NjkzNQ==&mid=2247484256&idx=1&sn=8b7af107a56947b1d14b944445f19d38)
 
 ---
+
+## 可选本地 UI / Optional local UI
+
+想用网页查看工作区，在本仓库的 `hub-ui` 目录运行：
+
+```bash
+npm ci
+npm run build
+npm start
+```
+
+需要 Node.js 22.18+。打开 <http://127.0.0.1:3000/>，先体验虚构样例，再到“设置”连接已安装的 Hub 工作区。原有 Agent 工作流继续可用。
+
+Optional local browser UI: view market snapshots and holdings, search generated reports, and read research or podcast materials. The bundled demo is fictional. Node.js 22.18+ is required; this UI runs locally and does not provide public hosting or embedded agent chat. See [UI setup and boundaries](hub-ui/README.md).
 
 ## ⚡ 30 秒上手
 
@@ -197,7 +211,7 @@ wiki 变大后也不会每次全量加载。每次研究先运行 Research Prefl
 
 **适合**：投资研究员、个人投资者、内容创作者、AI power user、Markdown / Obsidian 用户、想做长期项目而不是一次性对话的人。
 
-**不适合**：想要 GUI 应用、自动交易系统，或不愿意用 Markdown 管理知识的人。
+**不适合**：需要云端多用户应用、自动交易系统，或不愿意用 Markdown 管理知识的人。
 
 ---
 
