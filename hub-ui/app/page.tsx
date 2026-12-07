@@ -8,12 +8,13 @@ import type { CockpitSummary } from '@/lib/cockpit-client';
 import type { MarketRow, MarketSnapshot } from '@/lib/market-reader';
 import type { ValueSignals, ValueStock } from '@/lib/value-reversion';
 import { tickerKey } from '@/lib/ticker';
+import type { HypothesisInfo } from '@/lib/links';
 
 // 页面结构和视觉：Gemini（Antigravity）2026-12-06 设计稿；数据读取沿用原有只读接口。
 type View = 'overview' | 'signals' | 'market' | 'reading' | 'settings';
 type Doc = { title: string; path: string; group: string; date: string | null; status?: string; basis?: string; tier?: string };
 type Library = { total: number; docs: Doc[] };
-type Related = { docs: Doc[]; total: number; note: string; skipped: number };
+type Related = { docs: Doc[]; total: number; note: string; skipped: number; hypotheses?: HypothesisInfo[] };
 
 const ICONS: Record<View, ReactElement> = {
   overview: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M3 10.5 12 3l9 7.5" /><path d="M5 9.5V20h14V9.5" /></svg>,
@@ -32,6 +33,13 @@ const num = (value: number | null | undefined, digits = 2) => value == null ? '�
 const date = (value: string | null | undefined) => value ? value.replace('T', ' ').replace(/\.\d+Z$/, ' UTC') : '日期未提供';
 const pctl = (value: number | null | undefined) => value == null ? '—' : `${value < 10 ? value.toFixed(1) : value.toFixed(0)}%`;
 const tone = (value: number | null | undefined) => value == null || value === 0 ? '' : value > 0 ? 'up' : 'down';
+// 假设的确定性：当前值只认假设文件顶部；变化取自正文「确定性变化日志」最后两行。下调要醒目
+const Certainty = ({ h }: { h: HypothesisInfo }) => <span className="cert">
+  <span className="num">{h.certainty == null ? '确定性未填' : `确定性 ${h.certainty}%`}</span>
+  {h.change && <span className={h.change.to < h.change.from ? 'cert-down num' : 'cert-up num'} title={`确定性变化日志 ${h.change.date}`}>{h.change.to < h.change.from ? '↓ 下调' : '↑ 上调'} {h.change.from}→{h.change.to}% · {h.change.date}</span>}
+</span>;
+const researchPrompt = (s: ValueStock, asOf: string | null | undefined) =>
+  `按 system/skills/research.md 研究 ${s.name}（${s.symbol}）。线索：价值回归 ${asOf || ''} 筛选结果第 ${s.rank ?? '—'} 名，估值分位 ${pctl(s.percentile)}，ROIC ${s.roic == null ? '—' : `${s.roic.toFixed(1)}%`}，行业 ${s.industry || '未知'}。研究文件顶部 linked_entities 写 ${s.symbol}，这样 Hub 看板能把它挂到这家公司下。`;
 
 async function get<T>(route: string): Promise<T> {
   const response = await fetch(route, { cache: 'no-store' });
@@ -162,6 +170,17 @@ export default function HomePage() {
   const holdingKeys = useMemo(() => new Set((remote ? (cockpit?.portfolio?.positions || []).map((p) => p.ticker) : (workspace?.portfolio.holdings || []).map((p) => p.ticker || p.symbol || '')).filter(Boolean).map(tickerKey)), [remote, cockpit, workspace]);
   const watchKeys = useMemo(() => new Set((market?.rows || []).map((r) => tickerKey(r.ticker)).filter((k) => !holdingKeys.has(k))), [market, holdingKeys]);
   const statusOf = (key: string) => holdingKeys.has(key) ? 'hold' : watchKeys.has(key) ? 'watch' : null;
+  const hypothesisById = useMemo(() => new Map((workspace?.hypotheses || []).map((h) => [h.id, h])), [workspace]);
+  const [copied, setCopied] = useState('');
+  const copyPrompt = async (s: ValueStock) => {
+    try { await navigator.clipboard.writeText(researchPrompt(s, signals?.asOf)); setCopied(s.symbol); }
+    catch { setCopied(`fail:${s.symbol}`); }
+  };
+  const holdingHyp = (value: string) => {
+    const ids = value.split(/[;,\s]+/).filter(Boolean);
+    if (!ids.length) return <span className="muted">—</span>;
+    return <span className="hyp-cells">{ids.map((id) => { const h = hypothesisById.get(id.toUpperCase()); return <span key={id} className="hyp-cell"><span className="num">{id}</span>{h ? <Certainty h={h} /> : <span className="muted">没找到这条假设</span>}</span>; })}</span>;
+  };
   const statusPill = (key: string) => { const s = statusOf(key); return s === 'hold' ? <span className="pill pill-hold">持仓里有</span> : s === 'watch' ? <span className="pill pill-watch">关注中</span> : null; };
 
   const openDoc = async (doc: Doc, restoreScroll = 0, hash = '') => {
@@ -245,6 +264,10 @@ export default function HomePage() {
     </div>
   </div>;
 
+  // 公司视图：假设只列顶部关联字段写了这只股票的；其余材料按类型分组，已在假设里列出的不重复
+  const relHyps = related?.hypotheses;
+  const relHypPaths = new Set((relHyps || []).map((h) => h.path));
+  const relCore = (related?.docs || []).filter((d) => d.tier === 'core' && !relHypPaths.has(d.path));
   // 打开材料一律到「阅读」页里读；从股票的关联材料打开时，阅读页顶部写明从哪只股票进来
   const open = (doc: Doc, fromTicker = false) => { setReaderHistory([]); setReaderFrom(fromTicker ? selectedTicker?.name || null : null); closeRelated(); go('reading'); void openDoc(doc); };
   const closeReader = () => { readerRequest.current++; setReader(null); setReaderHistory([]); setReaderFrom(null); };
@@ -256,6 +279,7 @@ export default function HomePage() {
     </button>)}
     {!items.length && <div className="empty-line muted">{empty}</div>}
   </div>;
+  const relSection = (title: string, items: Doc[], empty: string) => <div><h4 className="rel-group-title"><span>{title}</span><span className="num muted">{items.length} 条</span></h4>{relList(items, empty)}</div>;
   const relList = (items: Doc[], empty: string) => <div className="rel-list">
     {items.map((doc) => <button key={doc.path} type="button" className="rel-item" onClick={() => open(doc, true)}>
       <span className="rel-item-top"><span className={`pill ${CAT_CLASS[doc.group] || 'cat-wiki'}`}>{LABELS[doc.group] || doc.group}</span><span className="muted num">{doc.date?.slice(0, 10) || '日期未知'}</span></span>
@@ -294,7 +318,7 @@ export default function HomePage() {
 
   const signalTable = (items: ValueStock[]) => <div className="table-wrap"><table>
     <thead><tr><th>排名</th><th>名称 / 代码</th><th>市场</th><th className="th-r">综合分</th><th>估值分位</th><th className="th-r">PE</th><th className="th-r">PB</th><th className="th-r">ROIC</th><th>行业</th><th>状态</th><th className="th-r">操作</th></tr></thead>
-    <tbody>{items.map((s) => <tr key={s.symbol}>
+    <tbody>{items.map((s) => <tr key={s.symbol} className="market-row" onClick={() => void openRelated({ ticker: s.symbol, name: s.name })} title="查看这家公司的持仓、假设和研究">
       <td className="num muted">{s.rank ?? '—'}</td>
       <td className="name-cell" aria-label={`${s.name} ${s.symbol}`}><div className="stock-cell"><span className="stock-name">{s.name}</span><span className="stock-code num">{s.symbol}</span></div></td>
       <td><span className={`pill ${s.market === 'HK' ? 'pill-mkt-hk' : 'pill-mkt-a'}`}>{s.market === 'HK' ? '港' : 'A'}</span></td>
@@ -305,7 +329,7 @@ export default function HomePage() {
       <td className="td-r num">{s.roic == null ? '—' : `${s.roic.toFixed(1)}%`}</td>
       <td className="industry-cell" title={s.industry}>{s.industry.split('/').at(-1) || '—'}</td>
       <td>{statusPill(s.key) || <span className="muted">—</span>}</td>
-      <td className="td-r">{s.url ? <a className="link-btn" href={s.url} target="_blank" rel="noopener noreferrer">看详情 ↗</a> : <span className="muted" title="演示数据没有对应的价值回归看板">—</span>}</td>
+      <td className="td-r"><span className="op-cell"><button type="button" className="link-btn" onClick={(e) => { e.stopPropagation(); void copyPrompt(s); }} title="复制一段研究指令，粘贴给 AI 执行">{copied === s.symbol ? '已复制 ✓' : copied === `fail:${s.symbol}` ? '复制失败' : '研究这只'}</button>{s.url ? <a className="link-btn" href={s.url} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}>看详情 ↗</a> : <span className="muted" title="演示数据没有对应的价值回归看板">—</span>}</span></td>
     </tr>)}</tbody>
   </table></div>;
 
@@ -413,7 +437,7 @@ export default function HomePage() {
               <td className="td-r num">{p.weightPct == null ? '—' : `${p.weightPct.toFixed(1)}%`}</td><td className={`td-r num ${tone(p.pnlPct)}`}>{pct(p.pnlPct)}</td><td className="td-r num">{pct(p.stopDistancePct)}</td>
             </tr>) : (workspace?.portfolio.holdings || []).map((h, i) => { const t = h.ticker || h.symbol || ''; const n = h.name || t || '标的'; return <tr key={t || i} className="market-row" onClick={() => void openRelated({ ticker: t, name: n })}>
               <td className="name-cell" aria-label={`${n} ${t}`}><div className="stock-cell"><span className="stock-name">{n}</span><span className="stock-code num">{t}</span></div></td>
-              <td className="td-r num">{h.quantity || h.shares || '—'}</td><td className="td-r num">{h.avg_cost || h.average_cost || '—'}</td><td>{h.hypothesis_id || h.hypothesis || '—'}</td>
+              <td className="td-r num">{h.quantity || h.shares || '—'}</td><td className="td-r num">{h.avg_cost || h.average_cost || '—'}</td><td>{holdingHyp(h.hypothesis_id || h.hypothesis || '')}</td>
             </tr>; })}</tbody>
           </table>{!(remote ? cockpit?.portfolio?.positions.length : workspace?.portfolio.holdings.length) && <div className="empty-line muted">没有持仓记录。</div>}
           <p className="foot-note muted">{remote ? '持仓来自现有驾驶舱。' : '持仓读取自 portfolio/holdings.csv；成本价是账本记的，和下面的行情价分开看。'}下面是这些持仓的行情快照。</p></div>}
@@ -496,12 +520,26 @@ export default function HomePage() {
           <button className="icon-btn" type="button" onClick={closeRelated} aria-label="关闭"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg></button>
         </div>
         <div className="drawer-body">
+          {(() => {
+            const key = tickerKey(selectedTicker.ticker);
+            if (remote) { const p = (cockpit?.portfolio?.positions || []).find((x) => tickerKey(x.ticker) === key); return p ? <div className="rel-item holding-hit"><span className="rel-item-top"><span className="pill pill-hold">持仓</span></span><span className="rel-reason num">仓位 {p.weightPct == null ? '—' : `${p.weightPct.toFixed(1)}%`} · 浮盈 {pct(p.pnlPct)} · 距止损 {pct(p.stopDistancePct)}</span></div> : null; }
+            const h = (workspace?.portfolio.holdings || []).find((x) => tickerKey(x.ticker || x.symbol || '') === key);
+            return h ? <div className="rel-item holding-hit"><span className="rel-item-top"><span className="pill pill-hold">持仓</span><span className="rel-reason">依据 {holdingHyp(h.hypothesis_id || h.hypothesis || '')}</span></span><span className="rel-reason num">数量 {h.quantity || h.shares || '—'} · 账本成本价 {h.avg_cost || h.average_cost || '—'}</span></div> : null;
+          })()}
           {(() => { const v = finalists.find((s) => s.key === tickerKey(selectedTicker.ticker)); return v ? <div className="rel-item signal-hit"><span className="rel-item-top"><span className="pill pill-hold">价值回归 第 {v.rank} 名</span>{v.url && <a className="link-btn" href={v.url} target="_blank" rel="noopener noreferrer">看详情 ↗</a>}</span><span className="rel-reason">估值分位 {pctl(v.percentile)} · ROIC {v.roic == null ? '—' : `${v.roic.toFixed(1)}%`} · 数据日期 {signals?.asOf}</span></div> : null; })()}
           {relatedError ? <p className="alert-line" role="alert">{relatedError}</p> : !related ? <p className="muted">正在查找关联材料…</p> : <>
-            <p className="rel-reason">{related.note}{related.skipped > 0 && ` 有 ${related.skipped} 篇材料没读成，这次关联范围不完整。`} 关联材料不等于涨跌原因。</p>
-            <div><h4 className="rel-group-title"><span>重点关联</span><span className="num muted">{related.docs.filter((d) => d.tier === 'core').length} 条</span></h4>{relList(related.docs.filter((d) => d.tier === 'core'), '没有重点关联的材料')}</div>
-            <div><h4 className="rel-group-title"><span>正文提及</span><span className="num muted">{related.docs.filter((d) => d.tier !== 'core').length} 条</span></h4>{relList(related.docs.filter((d) => d.tier !== 'core'), '没有')}</div>
-          </>}
+              {relHyps && <div><h4 className="rel-group-title"><span>假设</span><span className="num muted">{relHyps.length} 条</span></h4><div className="rel-list">
+                {relHyps.map((h) => <button key={h.path} type="button" className="rel-item" onClick={() => open({ title: h.title, path: h.path, group: 'hypothesis', date: null }, true)}>
+                  <span className="rel-item-top"><span className="pill cat-thesis">{h.id}</span>{h.status && <span className="muted">{h.status}</span>}</span>
+                  <span className="rel-item-title">{h.title}</span><Certainty h={h} /></button>)}
+                {!relHyps.length && <div className="empty-line muted">没有假设在顶部 linked_entities 写了这只股票</div>}
+              </div></div>}
+              {relSection('研究', relCore.filter((d) => d.group === 'research'), '没有')}
+              {relSection('证据', relCore.filter((d) => d.group === 'evidence').slice(0, 8), '没有')}
+              {relSection('其他关联', relCore.filter((d) => !['research', 'evidence'].includes(d.group)), '没有')}
+              {relSection('正文提及', related.docs.filter((d) => d.tier !== 'core'), '没有')}
+              <p className="rel-reason">{related.note}{related.skipped > 0 && ` 有 ${related.skipped} 篇材料没读成，这次关联范围不完整。`}</p>
+            </>}
         </div>
       </aside>
     </div>}

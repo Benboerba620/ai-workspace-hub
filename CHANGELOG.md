@@ -5,6 +5,9 @@
 ### 新增
 
 - 本地 UI 改成五个页面（总览、信号、市场、阅读、设置），视觉由 Gemini 重新设计，配色与 ah-value-reversion 一致，支持深色和手机底部导航；材料在「阅读」页内直接阅读。
+- 研究、假设、证据、持仓按顶部关联字段连起来（`linked_entities` / `linked_hypotheses` / `linked_research`，持仓表 `hypothesis_id`），规则写进 `system/integrations/object-model.md`「关联字段」「公司视图和信号」。股票代码不同写法算同一只（`0700.HK` / `00700.HK`，`600104.SH` / `600104.SS`）。
+- 点开一只股票是「公司视图」：持仓和依据的假设、价值回归排名、挂了这家公司的假设（带确定性，下调会标出）、研究、证据。确定性只认假设顶部 `certainty`，变化取自「确定性变化日志」最后两行。持仓页每笔持仓显示所依据假设的确定性。
+- 信号页每行可点开公司视图；「研究这只」复制一段研究指令给 AI，不直接写文件。
 - 「信号」页接入 [ah-value-reversion](https://github.com/Benboerba620/ah-value-reversion) 价值回归结果（漏斗、PE 对 ROIC 散点图、结果表，标出持仓和关注里的股票）；`INSTALL-FOR-AI.md` 新增 Step 6.5，可选把它装进工作区 `tools/value-reversion/`，已有安装用 `HUB_AVR_DIR` 指过去。
 - 可选本地只读 UI：总览、行情、材料与设置；展示行情周期、历史走势、持仓、日期和来源，支持材料分类搜索与 Markdown 正文阅读。
 - 点开标的查看重点关联材料及可展开的正文提及，展示匹配依据；阅读器支持工作区内图片、Markdown 相对链接和返回上一篇。

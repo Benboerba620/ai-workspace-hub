@@ -950,3 +950,11 @@ output.demo-banner, output.live-banner { display: inline-flex; }
 .md-article a { color: var(--cat-1); }
 .md-article .table-wrap { margin: 12px 0; }
 .md-article hr { border: 0; border-top: 1px solid var(--gridline); margin: 18px 0; }
+
+/* Claude 追加（2026-12-07）：公司视图里的确定性、持仓依据、信号页「研究这只」 */
+.cert { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: var(--text-secondary); }
+.cert-down { color: var(--warning); background: var(--warning-soft); border-radius: 4px; padding: 0 6px; font-weight: 600; }
+.cert-up { color: var(--muted); }
+.hyp-cells { display: inline-flex; flex-direction: column; gap: 2px; }
+.hyp-cell { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.op-cell { display: inline-flex; gap: 12px; justify-content: flex-end; white-space: nowrap; }

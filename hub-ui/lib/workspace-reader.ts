@@ -1,5 +1,6 @@
 import { readdir, readFile, stat, realpath } from 'node:fs/promises';
 import path from 'node:path';
+import { readHypothesis, type HypothesisInfo } from './links.ts';
 
 export type WorkspaceItem = {
   kind: 'research' | 'hypothesis' | 'evidence' | 'wiki' | 'daily-watch' | 'podcast' | 'trade-review';
@@ -27,6 +28,8 @@ export type WorkspaceSnapshot = {
   handoff: { tasks: Array<{ id: string; title: string; status: string; rawPath: string | null }>; error: string | null };
   counts: Record<WorkspaceItem['kind'], number>;
   latest: WorkspaceItem[];
+  /** 每条假设的编号、当前确定性（只认文件顶部）、最近一次确定性变化和关联股票。 */
+  hypotheses: HypothesisInfo[];
   queue: Array<{ id: string; type: string; object: string; action: string; status: string }>;
   active: Array<{ date: string; title: string; status: string; detail: string }>;
   dataSources: Array<{ name: string; status: 'ready' | 'optional' | 'unconfigured'; note: string }>;
@@ -237,6 +240,8 @@ export async function readWorkspace(workspaceRoot: string): Promise<WorkspaceSna
       : discovered;
     return { kind, items: await Promise.all(files.map((file) => readItem(workspaceRoot, file, kind))) };
   }));
+  const hypothesisItems = grouped.find((group) => group.kind === 'hypothesis')?.items || [];
+  const hypotheses = await Promise.all(hypothesisItems.map(async (item) => readHypothesis(await readFile(item.absolutePath, 'utf8'), item.path, item.title)));
   const allItems = grouped.flatMap((group) => group.items);
   const counts = Object.fromEntries(grouped.map((group) => [group.kind, group.items.length])) as WorkspaceSnapshot['counts'];
   const hasAnyEnhanced = ['TUSHARE_TOKEN', 'FMP_API_KEY', 'FINNHUB_API_KEY', 'EOD_API_KEY', 'LLM_API_KEY', 'OPENAI_API_KEY', 'ANTHROPIC_API_KEY'].some((key) => keys.has(key));
@@ -260,6 +265,7 @@ export async function readWorkspace(workspaceRoot: string): Promise<WorkspaceSna
     handoff: await readHandoff(workspaceRoot),
     counts,
     latest: allItems.sort((left, right) => right.updatedAt.localeCompare(left.updatedAt)),
+    hypotheses,
     queue: await parseReviewQueue(workspaceRoot),
     active: await parseActiveContext(workspaceRoot),
     dataSources: [

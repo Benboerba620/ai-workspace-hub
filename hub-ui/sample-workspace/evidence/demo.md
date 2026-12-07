@@ -1,6 +1,12 @@
 ---
+id: E-20260930-demo-gap-H1
+type: evidence
 title: 示例证据缺口
-status: pending
+observed_at: 2026-09-30
+direction: pending
+review_status: pending
+linked_hypotheses: [H1]
+linked_entities: [DEMO]
 ---
 # 示例证据缺口
 

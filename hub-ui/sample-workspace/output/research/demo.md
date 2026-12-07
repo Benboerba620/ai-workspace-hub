@@ -1,7 +1,10 @@
 ---
+id: R20261001-01
+type: research
 title: 示例云服务：需求能否持续？
 status: draft
-ticker: DEMO
+linked_hypotheses: [H1]
+linked_entities: [DEMO]
 ---
 # 示例云服务：需求能否持续？
 

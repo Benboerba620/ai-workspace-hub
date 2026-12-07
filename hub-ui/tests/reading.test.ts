@@ -20,8 +20,8 @@ void test('related documents distinguish explicit labels from mentions and avoid
   assert.equal(matchDocument('Origin', 'wiki/origin.md', 'ORIGIN', 'RIG', 'Transocean'), null);
   assert.equal(matchDocument('Update', 'wiki/a.md', 'Discuss RIG today.', 'RIG', 'Transocean')?.tier, 'mention');
   assert.equal(matchDocument('RIG quarterly review', 'wiki/a.md', '', 'RIG', 'Transocean')?.tier, 'core');
-  assert.equal(matchDocument('公司', 'wiki/a.md', '---\ntickers:\n  - 1138.HK\n  - INTC\n---\n', '1138.HK', '中远海能')?.basis, '标的标签匹配');
-  assert.equal(matchDocument('公司', 'wiki/a.md', '---\nticker: DEMO\n---\n', 'DEMO', '示例公司')?.basis, '标的标签匹配');
+  assert.equal(matchDocument('公司', 'wiki/a.md', '---\ntickers:\n  - 1138.HK\n  - INTC\n---\n', '1138.HK', '中远海能')?.basis, '关联字段');
+  assert.equal(matchDocument('公司', 'wiki/a.md', '---\nticker: DEMO\n---\n', 'DEMO', '示例公司')?.basis, '关联字段');
   assert.equal(matchDocument('行业', 'wiki/a.md', '中远海能公司', '1138.HK', '中远海能')?.tier, 'mention');
 });
 
