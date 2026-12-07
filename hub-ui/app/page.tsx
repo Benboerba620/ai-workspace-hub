@@ -307,7 +307,7 @@ export default function HomePage() {
     <span className="empty-demo-badge">{!s?.installed ? '还没装价值回归' : '还没有筛选结果'}</span>
     <h3>{!s?.installed ? '还没有读到「价值回归」' : '价值回归已安装，但还没有结果'}</h3>
     <p className="empty-copy">页面不会用假数据顶替。{!s?.installed
-      ? <>价值回归是独立项目 <a href="https://github.com/Benboerba620/strategy-visualizer" target="_blank" rel="noopener noreferrer">strategy-visualizer</a>，在 A 股和港股里找估值处于自己 10 年低位、现金流过关的公司。</>
+      ? <>价值回归是独立项目 <a href="https://github.com/Benboerba620/visual-stock" target="_blank" rel="noopener noreferrer">visual-stock</a>，在 A 股和港股里找估值处于自己 10 年低位、现金流过关的公司。</>
       : s?.error}</p>
     <ol className="empty-steps">
       {!s?.installed && <li>对你的 AI 说：「按 INSTALL-FOR-AI.md 的 Step 6.5，把价值回归装进工作区」。它会装在 <code>tools/value-reversion/</code>，自带一份 350 只股票的数据快照。</li>}
