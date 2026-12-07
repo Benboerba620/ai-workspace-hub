@@ -4,7 +4,7 @@ import { tickerKey } from './ticker.ts';
 
 export { tickerKey };
 
-// 读取 ah-value-reversion（A/H 股价值回归看板）已经算好的结果，给「信号」页用。
+// 读取策略可视化 strategy-visualizer（A/H 股价值回归看板）已经算好的结果，给「信号」页用。
 // 只读 data/out/run.json 和 config/settings.yaml 的端口，不运行它、不改它的文件。
 // 项目位置：环境变量 HUB_AVR_DIR；没设就找工作区里的 tools/value-reversion（打包版 Hub 安装在这里）。
 

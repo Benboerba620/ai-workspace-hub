@@ -38,7 +38,7 @@ my-ai-workspace/
 ├── config/
 ├── tools/podcast/（含 scripts/ examples/ .env.example requirements.txt）
 ├── tools/daily-watch/（含 scripts/ config-examples/ templates/ requirements.txt）
-├── tools/value-reversion/（可选，Step 6.5 装；独立仓库 ah-value-reversion）
+├── tools/value-reversion/（可选，Step 6.5 装；独立仓库 strategy-visualizer）
 ├── system/interfaces/ / integrations/ / skills/ / scripts/ / templates/
 └── requirements.txt / requirements-pdf.txt
 ```
@@ -302,10 +302,10 @@ Longbridge 不是上述脚本的环境变量数据源。它是独立 Agent Skill
 
 **1. 价值回归（Python，给「信号」页供数据）**
 
-价值回归是独立项目 [ah-value-reversion](https://github.com/Benboerba620/ah-value-reversion)，代码不复制进 Hub，装在工作区的 `tools/value-reversion/`（已在 `.gitignore` 里，它自己是一个 git 仓库，以后在里面 `git pull` 升级）：
+价值回归是独立项目 [策略可视化（strategy-visualizer）](https://github.com/Benboerba620/strategy-visualizer)，代码不复制进 Hub，装在工作区的 `tools/value-reversion/`（已在 `.gitignore` 里，它自己是一个 git 仓库，以后在里面 `git pull` 升级）：
 
 ```bash
-git clone https://github.com/Benboerba620/ah-value-reversion.git "{用户工作区}/tools/value-reversion"
+git clone https://github.com/Benboerba620/strategy-visualizer.git "{用户工作区}/tools/value-reversion"
 cd "{用户工作区}/tools/value-reversion"
 bash install.sh --no-serve          # Windows：set AVR_NO_SERVE=1 后运行 install.bat
 ```

@@ -296,7 +296,7 @@ Python 工具需要 3.10+。**Windows 用户**用 `python` 代替 `python3`，�
 不需要。两套工具及其配置模板已经包含在 `tools/daily-watch/` 和 `tools/podcast/`；你只需要按用途安装可选依赖，并按 [免费数据源接入指南](DATA-SOURCES.md) 选择是否配置 key。
 
 **Q：有没有现成的策略看板可以参考？**
-有一个独立的演示项目 [ah-value-reversion](https://github.com/Benboerba620/ah-value-reversion)：A 股和港股的价值回归筛选、AI 原因卡和网格回放，数据用免费的 AKShare，规则交给 AI 用大白话改。它可以单独安装；也可以在安装 Hub 时一起装（`INSTALL-FOR-AI.md` Step 6.5），装好后 Hub 网页看板的「信号」页直接显示它的结果。
+有一个独立的演示项目 [策略可视化（strategy-visualizer）](https://github.com/Benboerba620/strategy-visualizer)：A 股和港股的价值回归筛选、AI 原因卡和网格回放，数据用免费的 AKShare，规则交给 AI 用大白话改。它可以单独安装；也可以在安装 Hub 时一起装（`INSTALL-FOR-AI.md` Step 6.5），装好后 Hub 网页看板的「信号」页直接显示它的结果。
 
 **Q：wiki 越来越大怎么办？**
 用 Obsidian 打开 `wiki/` 目录做可视化管理，或让 AI agent 帮你整理归档。

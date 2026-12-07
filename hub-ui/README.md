@@ -19,7 +19,7 @@ npm start
 
 ## 五个页面
 
-页面视觉由 Gemini 设计（2026-12），配色和姊妹项目 [ah-value-reversion](https://github.com/Benboerba620/ah-value-reversion) 的看板一致，跟随系统深浅色，手机上侧栏变成底部导航。
+页面视觉由 Gemini 设计（2026-12），配色和姊妹项目 [策略可视化（strategy-visualizer）](https://github.com/Benboerba620/strategy-visualizer) 的看板一致，跟随系统深浅色，手机上侧栏变成底部导航。
 
 - **总览**：持仓（连接 Cockpit 时加组合概况）、本周信号前 5、最近材料。
 - **信号**：价值回归的筛选结果——A 股和港股里估值处于自己 10 年低位、现金流过关的公司。漏斗、PE 对 ROIC 散点图、结果表；在本工作区持仓或行情名单里的股票标「持仓里有」「关注中」；「看详情」跳到价值回归自己的看板。没装或没有结果时只给安装说明，不显示替代数据。见下面「连接价值回归」。
