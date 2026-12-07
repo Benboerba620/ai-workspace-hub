@@ -117,7 +117,7 @@ async function readItem(workspaceRoot: string, filePath: string, kind: Workspace
   return {
     kind,
     title: fields.title || firstHeading(source) || path.basename(filePath, '.md'),
-    path: path.relative(workspaceRoot, filePath),
+    path: path.relative(workspaceRoot, filePath).split(path.sep).join('/'),
     absolutePath: filePath,
     status: fields.summary_status === 'pending_agent' ? '待 Agent 整理' : fields.summary_status === 'completed_agent' ? 'Agent 已整理' : fields.status || fields.review_status || '未标注',
     summary: fields.summary || firstUsefulParagraph(source),
