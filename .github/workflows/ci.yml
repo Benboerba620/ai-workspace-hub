@@ -68,7 +68,8 @@ jobs:
           "$PY" "$WS/system/scripts/check_workspace.py" --root "$WS" | grep "Core Mode result: READY"
       - name: Windows：策略可视化装好、hub.bat 能打开看板并连上工作区
         if: runner.os == 'Windows'
-        shell: powershell
+        # 这一步的检查脚本里有中文；Windows PowerShell 5.1 按系统编码读临时脚本会读乱，改用 pwsh（按 UTF-8 读）
+        shell: pwsh
         run: |
           $ws = "$env:RUNNER_TEMP\ws"
           if (-not (Test-Path "$ws\tools\value-reversion\.venv\Scripts\python.exe")) { throw '策略可视化没装好' }
