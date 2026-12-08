@@ -1,6 +1,8 @@
 # Changelog
 
-## 未发布
+## 1.0.0 - 2026-12-08
+
+> 第一个面向新手的正式版：一条命令装好，装完就有能看的例子。
 
 ### 新增
 
@@ -13,7 +15,7 @@
 ### 修复
 
 - 日报脚本（行情、日报生成、配置检查）读股票池、`daily-watchlist.yaml`、`.env` 时，文件被记事本存成 GBK、UTF-16 或带 BOM 的 UTF-8 也能读；读不出来时给中文提示。`workspace_doctor.py` 等 system 脚本仍只认 UTF-8。
-- 一键安装 CI：Ubuntu、macOS、Windows 各从头装一遍。
+- 一键安装 CI：Ubuntu、macOS、Windows 各从头装一遍；Windows 还检查双击 `hub.bat` 能打开看板、连上装好的工作区。
 
 ## 0.9.0 - 2026-12-07
 

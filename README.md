@@ -21,7 +21,7 @@
 
 ---
 
-> **最近更新（2026-12-08）**：新增一键安装（Mac/Linux 一条命令，Windows 双击 `install.bat`），装完直接带入门配置：A 股、港股、美股 17 只的股票池，宁德时代的完整研究例子（研究 + 假设 + 证据），默认接入 [AI Signal](https://github.com/Benboerba620/ai-signal)（AI 一线人物的播客、推文、官方博客）和 [策略可视化](https://github.com/Benboerba620/visual-stock)；双击 `hub.command` / `hub.bat` 打开看板，「设置」页有新手手册。
+> **最近更新（v1.0.0，2026-12-08）**：新增一键安装（Mac/Linux 一条命令，Windows 双击 `install.bat`），装完直接带入门配置：A 股、港股、美股 17 只的股票池，宁德时代的完整研究例子（研究 + 假设 + 证据），AI 一线日报和播客进 wiki 的示例，默认接入 [AI Signal](https://github.com/Benboerba620/ai-signal)（AI 一线人物的播客、推文、官方博客）和 [策略可视化](https://github.com/Benboerba620/visual-stock)；双击 `hub.command` / `hub.bat` 打开看板，「设置」页有新手手册。
 >
 > **2026-12-07**：本地 UI 改成五个页面（总览、信号、市场、阅读、设置），重新设计；「信号」页接入 A/H 股价值回归筛选结果；点开一只股票能看到持仓、所依据的假设和确定性（下调会标出）、研究和证据。
 >
