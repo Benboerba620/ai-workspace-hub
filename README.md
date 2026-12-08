@@ -74,7 +74,7 @@ irm https://raw.githubusercontent.com/Benboerba620/ai-workspace-hub/main/install
 
 工作区里已经有入门配置，可以直接参考：
 
-- **股票池**：`config/daily-watchlist-watchlist.md`，A 股 7 只、港股 4 只、美股 6 只。美股行情不用 key；A 股、港股要填 Tushare token。
+- **股票池**：`config/daily-watchlist-watchlist.md`，A 股 7 只、港股 4 只、美股 6 只。三个市场的行情都不用 key：美股走 Nasdaq，A 股、港股走东方财富。装完会先取一次，看板「市场」页能直接看。
 - **一个完整例子**：宁德时代。一份研究（`output/research/`）、一条假设 H0（确定性 55%）、四条证据（`evidence/`），三者靠文件顶部的 `linked_*` 字段连在一起；wiki 里还有它的公司档案（`wiki/entities/300750.SZ.md`）。看完可以删。
 - **AI Signal**：`tools/ai-signal/`。跟 AI 说「生成今天的 AI 一线日报」，日报写进 `output/ai-signal/`，不用 key。附带一份 2026-12-08 的示例日报（播客、推文、官方博客），看板「阅读」页能直接看。
 - **播客**：`config/pod2wiki.config.yaml` 是一份 AI 投资方向的播客清单（Dwarkesh、Lex Fridman、Latent Space、SemiAnalysis 等），跟 AI 说「扫播客」。附带一个播客进 wiki 的示例：原文（`wiki/raw/podcasts/`）、中文摘要（`wiki/sources/`）和概念页（`wiki/concepts/`），原文是 pod2wiki 仓库里的虚构示例逐字稿。

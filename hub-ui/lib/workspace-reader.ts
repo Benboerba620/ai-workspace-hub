@@ -271,6 +271,7 @@ export async function readWorkspace(workspaceRoot: string): Promise<WorkspaceSna
     active: await parseActiveContext(workspaceRoot),
     dataSources: [
       { name: 'Nasdaq', status: 'optional', note: '美股基础行情 · 无 Key · 本页未测试连接' },
+      { name: '东方财富', status: 'optional', note: 'A 股、港股最新价 · 无 Key · 本页未测试连接' },
       { name: 'Tushare', status: keys.has('TUSHARE_TOKEN') ? 'ready' : 'unconfigured', note: 'A 股日线' },
       { name: 'FMP', status: keys.has('FMP_API_KEY') ? 'ready' : 'unconfigured', note: '美股与财务数据' },
       { name: 'yfinance', status: keys.has('ENABLE_YFINANCE') ? 'ready' : 'optional', note: '个人研究备用' },

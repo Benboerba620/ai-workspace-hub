@@ -9,9 +9,10 @@
 | 需求 | 推荐起步方式 | 成本与限制 | 要做什么 |
 |---|---|---|---|
 | 美股基础行情 | Nasdaq 无 Key 降级源 | 免费、无需注册；只提供基础行情，稳定性不作承诺 | 安装基础依赖后直接运行，脚本会自动使用 |
+| A 股、港股最新价 | 东方财富公开行情（AKShare 底层用的同一个接口） | 免费、无需注册；盘中是最新价（A 股大约延迟几秒，港股按惯例可能延迟 15 分钟左右，以页面上的行情时间为准）；只有最新价和涨跌幅，没有历史；稳定性不作承诺；开着全局代理时会被拒，脚本先直连再走代理 | 安装基础依赖后直接运行，Tushare 没配或没取到时自动使用 |
 | 美股备用行情 | Finnhub | 注册后取得 API key；免费端点和额度以官方当前账户为准 | 把 key 写入 `FINNHUB_API_KEY` |
 | 个人研究的多市场备用行情 | yfinance | 无 Key；非官方 Yahoo 接口，只适合个人研究/教育用途 | 安装 `yfinance`，再设置 `ENABLE_YFINANCE=1` |
-| A 股日线 | Tushare | 官方当前规则下，120 积分档的非复权日线价格为 0 元；更完整数据需要更多积分或单独权限 | 注册、补全资料、取得 token，并安装 tushare 依赖 |
+| A 股日线（更稳定的正式接口） | Tushare | 官方当前规则下，120 积分档的非复权日线价格为 0 元；更完整数据需要更多积分或单独权限 | 注册、补全资料、取得 token，并安装 tushare 依赖 |
 | 港股 / 韩国 / 芬兰小股票池 EOD 备用 | EODHD | 免费账户当前为 20 次调用/日，可取任意 ticker 过去一年 EOD 历史；不是实时行情 | 把 key 写入 `EOD_API_KEY` |
 | 美股 EOD / profile 测试 | FMP Basic | 免费 Basic 当前为 250 次调用/日；全球覆盖和高级数据属于更高套餐 | 把 key 写入 `FMP_API_KEY` |
 | 后台 wiki 自动标签 / 播客摘要 | 任一兼容的 LLM API | 通常按量计费；不是 Core Mode 前提 | 在 `config/pod2wiki.env` 选择 provider 并填写 `LLM_API_KEY` |
@@ -35,7 +36,7 @@ python3 tools/daily-watch/scripts/check_setup.py --init
 python3 tools/daily-watch/scripts/generate_daily_report.py
 ```
 
-个股基础行情会先尝试 FMP（如果配置），缺失时自动走 Nasdaq。宏观、财报日历等仍可能因为没有 FMP key 而显示 `N/A`。
+个股基础行情会先尝试 FMP（如果配置），缺失时自动走 Nasdaq。股票池里的 A 股、港股没配 Tushare 时自动走东方财富，同样不用 key。宏观、财报日历等仍可能因为没有 FMP key 而显示 `N/A`。
 
 ### 2. A 股：接入 Tushare
 

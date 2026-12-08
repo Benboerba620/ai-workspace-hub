@@ -895,6 +895,16 @@ def build_report(
     return report_path
 
 
+def save_market_snapshot(workspace_root: Path, market_data: dict[str, Any]) -> Path:
+    """存一份行情快照给看板「市场」页读（output/daily-watch/market-data.json），每次覆盖成最新一次。"""
+    path = resolve_reports_dir(workspace_root) / "market-data.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".json.tmp")
+    tmp.write_text(json.dumps(market_data, ensure_ascii=False, indent=2), encoding="utf-8")
+    tmp.replace(path)
+    return path
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(
         description="Generate the daily watchlist report (market data, macro, hypothesis signals)."
@@ -909,6 +919,7 @@ def main() -> int:
     template_text = load_template(resolve_template_path(workspace_root))
 
     market_data = run_json_script(workspace_root, "fetch_market_data.py")
+    save_market_snapshot(workspace_root, market_data)
     macro_data = (
         run_json_script(workspace_root, "fetch_macro_data.py")
         if modules["macro"]

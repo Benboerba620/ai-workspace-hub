@@ -250,7 +250,7 @@ VIX / SPY / QQQ / GLD / WTI / BTC 的当前价和涨跌幅表格
 
 - **美股**：自动 fallback 到 Nasdaq 无 Key 源，能拿到基础行情（最新价、涨跌幅）
 - **宏观数据**：需要 FMP key，没有则宏观表格全部显示 `N/A`
-- **A 股 / 港股**：需要 tushare token，没有则对应股票无数据
+- **A 股 / 港股**：没有 tushare token 时自动走东方财富公开行情（不用 key，只有最新价和涨跌幅）
 - **财报日历**：需要 FMP key，没有则财报章节为空
 - **报告骨架**：无论有没有 key，报告文件都会生成，缺失的数据位显示 `N/A` 或 `[待补充]`
 
@@ -261,8 +261,9 @@ VIX / SPY / QQQ / GLD / WTI / BTC 的当前价和涨跌幅表格
 | 数据源 | 市场 | 费用 | 必要性 | env key |
 |--------|------|------|--------|---------|
 | FMP | 免费 Basic 以美股 EOD/profile 测试为主；扩展市场看套餐 | 免费 250 次/日 / 付费 | 可选（财报、宏观等功能需要） | `FMP_API_KEY` |
-| tushare | A 股（.SH/.SZ）、港股（.HK） | 120 积分非复权日线当前 0 元；其他看权限 | A 股/港股需要 | `TUSHARE_TOKEN` |
+| tushare | A 股（.SH/.SZ）、港股（.HK） | 120 积分非复权日线当前 0 元；其他看权限 | 可选（更稳定的正式接口） | `TUSHARE_TOKEN` |
 | Nasdaq | 美股基础行情 | 无 Key | 自动 fallback（FMP 未返回时） | 无 |
+| 东方财富 | A 股、港股最新价 | 无 Key；只有最新价和涨跌幅 | 自动 fallback（tushare 没配或没返回时） | 无 |
 | Finnhub | 美股 | 免费账户 / 付费 | 可选 fallback | `FINNHUB_API_KEY` |
 | EODHD | 港股、韩国、芬兰等最近 EOD | 免费 20 次/日 / 付费 | 可选 fallback；不是实时价 | `EOD_API_KEY` |
 | yfinance | 多市场 | 无 Key；个人研究/教育用途 | 可选 fallback（需额外安装） | `ENABLE_YFINANCE=true` |
@@ -329,7 +330,7 @@ python tools/daily-watch/scripts/check_setup.py --init
 按以下顺序排查：
 
 1. **Ticker 格式**：A 股必须带后缀（`601857.SH` 不是 `601857`），港股必须带 `.HK`（`0700.HK` 不是 `700`），后缀必须大写
-2. **数据源**：A 股 / 港股需要 tushare token；纯美股无 key 时 Nasdaq 源能覆盖大部分
+2. **数据源**：无 key 时美股走 Nasdaq，A 股 / 港股走东方财富；要更稳定的正式接口再配 tushare token
 3. **非交易时间**：脚本取最近 5-14 个自然日内的数据，周末和长假也能拿到最近一个交易日的数据
 4. **FMP 限流与覆盖**：免费 Basic 当前有 250 次/天限制，且不是免费全球全功能；股票池太大或请求高级端点时会缺数据
 

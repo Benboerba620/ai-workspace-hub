@@ -126,8 +126,16 @@ if ! "$VPY" -m pip install -q -r "$WS/requirements.txt"; then
   "$VPY" -m pip install -q -r "$WS/requirements.txt" -i "$PIP_MIRROR" || warn "依赖没装上：基础功能（整理材料、写研究和假设）照样能用；行情日报要等依赖装好。把上面的报错发给你的 AI。"
 fi
 
-say "第 5 步：检查工作区"
+say "第 5 步：检查工作区，取一次行情"
 "$VPY" "$WS/system/scripts/check_workspace.py" --root "$WS" | grep -E "Core Mode result|FAIL" || true
+# 第一次装才跑：生成第一份日报骨架，并存行情快照给看板「市场」页。已经有日报就不跑，免得盖掉当天已补充的日报。
+if [ ! -f "$WS/output/daily-watch/market-data.json" ] && [ -z "$(find "$WS/output/daily-watch" -name '*.md' 2>/dev/null | head -n 1)" ]; then
+  if "$VPY" "$WS/tools/daily-watch/scripts/generate_daily_report.py" >/dev/null 2>&1; then
+    echo "取到行情：A 股、港股（东方财富，不用 key）和美股（Nasdaq，不用 key），看板「市场」页能看"
+  else
+    warn "这次没取到行情（网络问题时常见），不影响其他功能。以后跟 AI 说「生成今天的日报」再取。"
+  fi
+fi
 
 say "第 6 步：装 AI Signal（AI 一线人物的播客、推文、官方博客，不用 key）"
 if fetch_repo "Benboerba620/ai-signal" "$WS/tools/ai-signal"; then

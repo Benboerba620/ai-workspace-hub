@@ -31,7 +31,7 @@ Agent 首次使用时检查上述条件，缺什么补什么。
    ```bash
    python3 tools/daily-watch/scripts/generate_daily_report.py
    ```
-3. 脚本输出报告骨架到 `output/daily-watch/YYYY-MM/YYYY-MM-DD.md`
+3. 脚本输出报告骨架到 `output/daily-watch/YYYY-MM/YYYY-MM-DD.md`，同时把行情存成 `output/daily-watch/market-data.json`（看板「市场」页读它，每次覆盖成最新）
 4. Agent 用 websearch 补充新闻：异动原因、财报反应、行业动态
 5. Agent 扫描 `hypothesis/H*.md`。可确认的行情/财报信号先写入 `evidence/YYYY-MM/`，再把证据 ID 引用到相关假设；主题匹配仍只提示，不自动造证据
 6. 最终报告写入，更新 `workspace/meta/active-context.md`
@@ -42,11 +42,11 @@ Agent 首次使用时检查上述条件，缺什么补什么。
 
 | 优先级 | 数据源 | 市场 | env key | 费用 | 获取 |
 |--------|--------|------|---------|------|------|
-| 1 | tushare | A 股 (.SH/.SZ) | `TUSHARE_TOKEN` | 120 积分非复权日线当前 0 元；其他看权限 | [注册](https://tushare.pro/register) |
+| 1 | tushare | A 股 (.SH/.SZ)、港股 | `TUSHARE_TOKEN` | 120 积分非复权日线当前 0 元；其他看权限 | [注册](https://tushare.pro/register) |
 | 2 | FMP | 免费 Basic 以美股 EOD/profile 测试为主；扩展市场看套餐 | `FMP_API_KEY` | 免费 250 次/日 / 付费 | [Pricing](https://site.financialmodelingprep.com/developer/docs/pricing) |
-| 3+ | Nasdaq / Finnhub / EODHD / yfinance | 各自覆盖 | 无 Key 或各自 key | 自动 fallback | `DATA-SOURCES.md` |
+| 3+ | Nasdaq（美股）/ 东方财富（A 股、港股）/ Finnhub / EODHD / yfinance | 各自覆盖 | Nasdaq、东方财富无 Key；其余各自 key | 自动 fallback | `DATA-SOURCES.md` |
 
-无任何 key → 美股基础行情先尝试 Nasdaq，其余缺口在报告骨架中标 `[待补充]`，agent 用 websearch 补充。
+无任何 key → 美股走 Nasdaq，A 股、港股走东方财富，其余缺口在报告骨架中标 `[待补充]`，agent 用 websearch 补充。
 
 Longbridge Skill/CLI 是独立 Agent 扩展，不是 `tools/daily-watch/` 的内置数据源。需要时可用于 Agent 的临时查询，但不要把它写成日报脚本已接入。
 

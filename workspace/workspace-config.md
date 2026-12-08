@@ -160,6 +160,14 @@
 - used_by: `daily-watch`
 - limits: 基础行情，稳定性与覆盖不作承诺
 
+### eastmoney（A 股、港股最新价，无 Key 自动降级）
+
+- status: `enabled-no-key`
+- env_key: none
+- markets: CN, HK
+- used_by: `daily-watch`
+- limits: 只有最新价和涨跌幅；开着全局代理时会被拒，脚本先直连
+
 ### finnhub（美股备用）
 
 - status: `available-unconfigured`

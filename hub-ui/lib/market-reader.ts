@@ -20,7 +20,7 @@ export function normalizeMarket(value: unknown): MarketSnapshot {
     return {
       ticker: string(row.ticker) || string(row.symbol) || '未知', name: string(row.name) || string(row.ticker) || string(row.symbol) || '未知',
       price: valid ? number(row.price) : null, asOf: string(row.as_of) || string(row.tradeDate), source: string(row.source),
-      changes: Object.fromEntries(['1D', '5D', '1M', '3M'].map((key) => [key, valid ? number(row[`chg_${key}`] ?? (key === '1D' ? row.change_pct : null)) : null])),
+      changes: Object.fromEntries(['1D', '5D', '1M', '3M'].map((key) => [key, valid ? number(row[`chg_${key}`] ?? (key === '1D' ? row.change_pct ?? row.changesPercentage : null)) : null])),
       spark: valid && Array.isArray(row.spark) ? row.spark.filter((item): item is number => typeof item === 'number' && Number.isFinite(item)) : [],
       weight: number(row.weight_pct), pnl: number(row.pnl_pct), ma20: valid ? number(row.ma20_dev) : null, ma60: valid ? number(row.ma60_dev) : null,
     };

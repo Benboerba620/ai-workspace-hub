@@ -141,8 +141,16 @@ function Install-AiWorkspaceHub {
             if ($LASTEXITCODE -ne 0) { Warn '依赖没装上：基础功能照样能用；行情日报要等依赖装好。把上面的报错发给你的 AI。' }
         }
 
-        Say '第 5 步：检查工作区'
+        Say '第 5 步：检查工作区，取一次行情'
         & $vpy (Join-Path $ws 'system\scripts\check_workspace.py') --root $ws | Select-String -Pattern 'Core Mode result|FAIL'
+        # 第一次装才跑：生成第一份日报骨架，并存行情快照给看板「市场」页。已经有日报就不跑，免得盖掉当天已补充的日报。
+        $dw = Join-Path $ws 'output\daily-watch'
+        $hasReport = (Test-Path (Join-Path $dw 'market-data.json')) -or ((Test-Path $dw) -and (Get-ChildItem $dw -Recurse -Filter *.md -ErrorAction SilentlyContinue | Select-Object -First 1))
+        if (-not $hasReport) {
+            & $vpy (Join-Path $ws 'tools\daily-watch\scripts\generate_daily_report.py') *> $null
+            if ($LASTEXITCODE -eq 0) { Write-Host '取到行情：A 股、港股（东方财富，不用 key）和美股（Nasdaq，不用 key），看板「市场」页能看' }
+            else { Warn '这次没取到行情（网络问题时常见），不影响其他功能。以后跟 AI 说「生成今天的日报」再取。' }
+        }
 
         Say '第 6 步：装 AI Signal（AI 一线人物的播客、推文、官方博客，不用 key）'
         $sig = Join-Path $ws 'tools\ai-signal'

@@ -294,7 +294,8 @@ def fetch_tushare_quotes(
 
 # --- Fallback data sources ---
 # Used when FMP doesn't return a ticker (rate-limited, symbol not covered, etc.).
-# Order per ticker: Nasdaq (US, no key) -> Finnhub -> EOD -> yfinance.
+# Eastmoney (A/HK, no key) first fetches all missing A/HK tickers in ONE request;
+# then per ticker: Nasdaq (US, no key) -> Finnhub -> EOD -> yfinance.
 
 EOD_MARKET_SUFFIX = {"HK": "HK", "KR": "KO", "FI": "HE"}
 
@@ -482,6 +483,105 @@ def fetch_yfinance_quote(ticker: str) -> dict[str, Any] | None:
     except Exception as exc:  # noqa: BLE001
         log(f"Warning: yfinance fallback failed for {ticker}: {exc}")
         return None
+
+
+EASTMONEY_BATCH_URL = "https://push2.eastmoney.com/api/qt/ulist.np/get"
+# fltt=2：价格直接是元/港元。f2 最新价、f3 涨跌幅（%）、f4 涨跌额、f12 代码、f13 市场、f14 名称、f18 昨收、f124 行情时间（Unix 秒）
+EASTMONEY_FIELDS = "f2,f3,f4,f12,f13,f14,f18,f124"
+CHINA_TZ = timezone(timedelta(hours=8))
+
+
+def eastmoney_secid(ticker: str, market: str) -> str | None:
+    """A 股、港股代码换成东方财富的 secid：上交所 1.xxx，深交所/北交所 0.xxx，港股 116.xxxxx。"""
+    code, _, suffix = ticker.strip().upper().partition(".")
+    if market.strip().upper() == "HK" or suffix == "HK":
+        return f"116.{code.zfill(5)}" if code.isdigit() else None
+    if not code.isdigit():
+        return None
+    if suffix == "SH":
+        return f"1.{code}"
+    if suffix in ("SZ", "BJ"):
+        return f"0.{code}"
+    return None
+
+
+def _eastmoney_get(params: dict[str, str]) -> Any:
+    # 东方财富拒绝境外 IP：开着全局代理时会 502。先直连，直连失败再走系统代理。
+    headers = {"User-Agent": "Mozilla/5.0"}
+    last_error: Exception | None = None
+    for trust_env in (False, True):
+        session = requests.Session()
+        session.trust_env = trust_env
+        try:
+            response = session.get(EASTMONEY_BATCH_URL, params=params, headers=headers, timeout=DEFAULT_TIMEOUT)
+            response.raise_for_status()
+            return response.json()
+        except Exception as exc:  # noqa: BLE001
+            last_error = exc
+        finally:
+            session.close()
+    raise last_error or RuntimeError("Eastmoney request failed")
+
+
+def parse_eastmoney_quote(ticker: str, row: dict[str, Any]) -> dict[str, Any] | None:
+    def num(key: str) -> float | None:
+        value = row.get(key)
+        return float(value) if isinstance(value, (int, float)) else None
+
+    price = num("f2")
+    if price is None or price <= 0:  # 停牌或没开盘时东方财富返回 "-"，不当成 0 元
+        return None
+    stamp = row.get("f124")
+    trade_date = (
+        datetime.fromtimestamp(stamp, CHINA_TZ).strftime("%Y-%m-%d %H:%M 北京时间")
+        if isinstance(stamp, (int, float)) and stamp > 0 else ""
+    )
+    return {
+        "symbol": ticker,
+        "name": row.get("f14") or "",
+        "price": price,
+        "change": num("f4"),
+        "changesPercentage": num("f3"),
+        "previousClose": num("f18"),
+        "open": None,
+        "dayHigh": None,
+        "dayLow": None,
+        "volume": None,
+        "tradeDate": trade_date,
+        "source": "eastmoney",
+    }
+
+
+def fetch_eastmoney_quotes(items: list[dict[str, str]]) -> list[dict[str, Any]]:
+    """A 股、港股免费行情（东方财富公开接口，AKShare 底层也用它），不用 key，盘中是最新价。
+
+    整个股票池只发一次请求：逐只请求太频繁，东方财富会临时封 IP。
+    """
+    wanted: dict[str, str] = {}
+    for item in items:
+        secid = eastmoney_secid(item["ticker"], item.get("market", ""))
+        if secid:
+            wanted[secid] = item["ticker"]
+    if not wanted:
+        return []
+    try:
+        payload = _eastmoney_get({"fltt": "2", "secids": ",".join(wanted), "fields": EASTMONEY_FIELDS})
+    except Exception as exc:  # noqa: BLE001
+        log(f"Warning: Eastmoney quotes failed for {len(wanted)} A/HK ticker(s): {exc}")
+        return []
+    data = payload.get("data") if isinstance(payload, dict) else None
+    rows = data.get("diff") if isinstance(data, dict) else None
+    if isinstance(rows, dict):
+        rows = list(rows.values())
+    quotes: list[dict[str, Any]] = []
+    for row in rows if isinstance(rows, list) else []:
+        if not isinstance(row, dict):
+            continue
+        ticker = wanted.get(f"{row.get('f13')}.{row.get('f12')}")
+        quote = parse_eastmoney_quote(ticker, row) if ticker else None
+        if quote:
+            quotes.append(quote)
+    return quotes
 
 
 def fetch_fallback_quote(item: dict[str, str], env: dict[str, str]) -> dict[str, Any] | None:
@@ -911,7 +1011,11 @@ def build_snapshot(
             f"Attempting fallback sources for {len(missing_items)} missing ticker(s): "
             f"{', '.join(item['ticker'] for item in missing_items)}"
         )
-        fallback_raws = fetch_fallback_quotes(missing_items, env, max_workers)
+        fallback_raws = fetch_eastmoney_quotes(missing_items)
+        got = {str(raw.get("symbol", "")).strip().upper() for raw in fallback_raws}
+        fallback_raws += fetch_fallback_quotes(
+            [item for item in missing_items if item["ticker"].upper() not in got], env, max_workers
+        )
         for raw in fallback_raws:
             symbol = str(raw.get("symbol", "")).strip().upper()
             if symbol in watchlist_map:

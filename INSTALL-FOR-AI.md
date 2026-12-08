@@ -287,7 +287,8 @@ python3 "{用户工作区}/system/scripts/check_workspace.py" --root "{用户工
 |------|------|---------|---------|
 | 美股基础行情 | Nasdaq 无 Key 降级源 | 只需安装 `requirements.txt` | 自动尝试 Nasdaq |
 | 美股备用行情 | Finnhub 免费账户 | `FINNHUB_API_KEY` | 继续用 Nasdaq |
-| A 股日线 | Tushare 当前 120 积分档可起步 | `TUSHARE_TOKEN` + `requirements-tushare.txt` | 跳过 A 股 |
+| A 股、港股最新价 | 东方财富无 Key 降级源 | 只需安装 `requirements.txt` | 自动尝试东方财富 |
+| A 股日线 | Tushare 当前 120 积分档可起步 | `TUSHARE_TOKEN` + `requirements-tushare.txt` | 走东方财富 |
 | 多市场个人研究备用 | yfinance | 安装 `yfinance` + `ENABLE_YFINANCE=1` | 不启用该降级源 |
 | 港股/KR/FI 小股票池最近 EOD 备用 | EODHD 免费账户当前 20 次/日；不是实时价 | `EOD_API_KEY` | 跳过该降级源 |
 | EOD/profile 测试 | FMP 免费 Basic 当前 250 次/日 | `FMP_API_KEY` | 美股仍可尝试 Nasdaq |

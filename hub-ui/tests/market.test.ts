@@ -16,3 +16,9 @@ void test('failed market rows do not expose apparently valid prices or changes',
   assert.deepEqual(data.rows[0].spark, []);
   assert.throws(() => normalizeMarket({ unexpected: [] }));
 });
+void test('daily report snapshot (changesPercentage) shows the 1D change', () => {
+  const data = normalizeMarket({ quotes: [{ ticker: '600519.SH', name: '贵州茅台', price: 1502, changesPercentage: -2.01, tradeDate: '2026-12-08 16:11 北京时间', source: 'eastmoney' }] });
+  assert.equal(data.rows[0].changes['1D'], -2.01);
+  assert.equal(data.rows[0].changes['5D'], null);
+  assert.equal(data.rows[0].source, 'eastmoney');
+});

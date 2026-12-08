@@ -518,7 +518,7 @@ export default function HomePage() {
             <h3 className="guide-title">出问题怎么办</h3>
             <ul className="guide-steps">
               <li>页面顶部写着「演示模式」：看板没找到你的工作区。用安装文件夹里的 <code className="path-code">hub.command</code>（Windows：<code className="path-code">hub.bat</code>）打开，或在下面「切换工作区」粘贴工作区路径。</li>
-              <li>「市场」页没有 A 股、港股行情：还没填 <code className="path-code">TUSHARE_TOKEN</code>。跟 AI 说「帮我配置 Tushare」，它会按工作区里的 DATA-SOURCES.md 带你做。美股不用 key。</li>
+              <li>「市场」页是空的或价格旧了：跟 AI 说「生成今天的日报」，它会重新取行情。三个市场都不用 key：美股走 Nasdaq，A 股、港股走东方财富。开着全局代理时东方财富会拒绝连接，脚本会先直连。</li>
               <li>「信号」页是空的：还没装策略可视化。重新运行一键安装脚本会补装；不想装可以不管。</li>
               <li>别的问题：复制页面上的报错，加一句「看板出了这个问题，帮我修」发给 AI。</li>
             </ul>
