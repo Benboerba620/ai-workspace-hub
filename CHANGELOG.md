@@ -1,5 +1,20 @@
 # Changelog
 
+## 未发布
+
+### 新增
+
+- 一键安装：`install.sh`（Mac/Linux，`curl … | bash`）、`install.ps1` / `install.bat`（Windows）。下载程序、建工作区、工作区里建 `.venv` 装依赖、装 AI Signal 和策略可视化、构建看板。国内下载有重试和镜像（git → 压缩包，pip 清华源，npm npmmirror）。Mac 自带 Python 3.9 不够时，会找 python.org、Homebrew、uv 装的新版本，有 uv 时自动装 3.12。
+- 双击打开看板：`hub.command` / `hub.sh` / `hub.bat`，自动连上一键安装记下的工作区（`.hub-workspace`）。已经开着就只打开浏览器；开着的看板读的是别的工作区、或 3000 端口被别的程序占着时，说清楚怎么办。
+- 入门配置（安装器 `--starter`，一键安装默认开）：A 股 7 只、港股 4 只、美股 6 只的入门股票池；宁德时代完整例子（研究 R20261208-90、假设 H0、四条证据，`examples/starter/`）；一份 AI 一线日报示例（12 期播客、7 条推文、2 篇官方博客，用 12-08 实际取到的数据写），看板「阅读」页装完就能看到；一个播客进 wiki 的示例（pod2wiki 的虚构逐字稿经播客流程处理：原文、中文摘要、概念页）；宁德时代 wiki 公司档案。
+- AI Signal 接入：`system/integrations/ai-signal.md`、`system/skills/ai-signal.md`，日报写 `output/ai-signal/`，看板「阅读」页显示为「AI 信号」。升级工作区时不碰 `tools/ai-signal/`。
+- 看板「设置」页加新手手册：四步上手、每页干什么、常用的话一键复制、出问题怎么办。没有自己的假设时默认展开。
+
+### 修复
+
+- 日报脚本（行情、日报生成、配置检查）读股票池、`daily-watchlist.yaml`、`.env` 时，文件被记事本存成 GBK、UTF-16 或带 BOM 的 UTF-8 也能读；读不出来时给中文提示。`workspace_doctor.py` 等 system 脚本仍只认 UTF-8。
+- 一键安装 CI：Ubuntu、macOS、Windows 各从头装一遍。
+
 ## 0.9.0 - 2026-12-07
 
 ### 新增

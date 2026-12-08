@@ -5,6 +5,8 @@
 > 帮我按这个协议安装 AI Workspace Hub：https://raw.githubusercontent.com/Benboerba620/ai-workspace-hub/main/INSTALL-FOR-AI.md
 > 如果抓不到协议全文，先 `git clone https://github.com/Benboerba620/ai-workspace-hub.git`，再读源码里的 `INSTALL-FOR-AI.md` 逐字执行。
 
+用户想自己装、不经过 AI 的，用一键安装脚本（README「方式一」）：`install.sh` / `install.ps1` 会建工作区、装入门配置（`--starter`）、在工作区里建 `.venv` 装依赖、装 AI Signal 和策略可视化、构建看板。用户已经用脚本装过的，不要再按本协议装一遍。
+
 （给 agent 的提醒：网页抓取常返回摘要。执行安装前确认你拿到的是协议**全文**——全文包含「安装步骤 Step 0-8」；只拿到摘要就走 git clone 通路。）
 
 ---
@@ -39,6 +41,7 @@ my-ai-workspace/
 ├── tools/podcast/（含 scripts/ examples/ .env.example requirements.txt）
 ├── tools/daily-watch/（含 scripts/ config-examples/ templates/ requirements.txt）
 ├── tools/value-reversion/（可选，Step 6.5 装；独立仓库 visual-stock）
+├── tools/ai-signal/（可选，Step 6 装；独立仓库 ai-signal）
 ├── system/interfaces/ / integrations/ / skills/ / scripts/ / templates/
 └── requirements.txt / requirements-pdf.txt
 ```
@@ -92,6 +95,8 @@ python3 "{SOURCE_ROOT}/system/scripts/install_workspace.py" \
   --wiki-root "{wiki路径}"
 ```
 
+用户想要现成的例子参考时（主要用途是股票研究的默认要），加 `--starter`：股票池换成 A/港/美 17 只的入门版，并装入宁德时代完整例子（研究 R20261208-90、假设 H0、四条证据、wiki 公司档案）、一份 AI 一线日报示例、一个播客进 wiki 的示例（原文、摘要、概念页）。文件顶部都有 `example: true`。
+
 参数说明：用户没有现成 wiki 时，`--wiki-root` 直接省略（默认值 `./wiki`，即在工作区内新建）；只有用户给出**已存在**的 wiki 路径时才传该参数。用户用 Obsidian 时加 `--obsidian-reading-hub`；目标目录里已有 `.obsidian/`（装进现有 Obsidian 库）时安装器会自动启用，不用手动传参。
 
 安装器成功后跳到 Step 3 继续。没有 Python 时，Agent 按下面的 Step 1-2 使用文件工具完成同样操作。
@@ -113,6 +118,7 @@ output/research/
 output/screen/
 output/pod2wiki/
 output/daily-watch/
+output/ai-signal/
 hypothesis/
 evidence/
 portfolio/journal/
@@ -162,6 +168,7 @@ system/templates/
 - `system/skills/upgrade-workspace.md` -> `system/skills/upgrade-workspace.md`
 - `system/skills/screen.md` -> `system/skills/screen.md`
 - `system/skills/podcast.md` -> `system/skills/podcast.md`
+- `system/skills/ai-signal.md` -> `system/skills/ai-signal.md`
 - `system/skills/daily-watch.md` -> `system/skills/daily-watch.md`
 - `system/skills/daily-watch-import.md` -> `system/skills/daily-watch-import.md`
 - `system/skills/daily-watch-ht.md` -> `system/skills/daily-watch-ht.md`
@@ -174,6 +181,7 @@ system/templates/
 - `system/integrations/personal-wiki.md` -> `system/integrations/personal-wiki.md`
 - `system/integrations/hypothesis-tracker.md` -> `system/integrations/hypothesis-tracker.md`
 - `system/integrations/pod2wiki.md` -> `system/integrations/pod2wiki.md`
+- `system/integrations/ai-signal.md` -> `system/integrations/ai-signal.md`
 - `system/integrations/daily-watchlist.md` -> `system/integrations/daily-watchlist.md`
 - `system/integrations/object-model.md` -> `system/integrations/object-model.md`
 - `system/integrations/_template.md` -> `system/integrations/_template.md`
@@ -294,6 +302,8 @@ python3 "{用户工作区}/system/scripts/check_workspace.py" --root "{用户工
 python3 "{用户工作区}/tools/daily-watch/scripts/check_setup.py"
 ```
 
+AI 一线日报（AI Signal）不用 key：问用户要不要，要就按 `system/integrations/ai-signal.md`「没装时」把 ai-signal 克隆到 `{用户工作区}/tools/ai-signal/`，以后用户说「生成今天的 AI 一线日报」按 `system/skills/ai-signal.md` 执行。
+
 Longbridge 不是上述脚本的环境变量数据源。它是独立 Agent Skill/CLI/MCP；用户需要时，按[官方安装说明](https://open.longbridge.com/zh-CN/skill/)另行安装和授权，可用于 screen / research 的行情查询。
 
 ### Step 6.5：可选——网页看板和价值回归信号
@@ -363,7 +373,7 @@ HUB_WORKSPACE_ROOT="{用户工作区}" npm start      # Windows PowerShell：$en
 - 不要把 API key 当成安装前提；先让 Core Mode 跑通。
 - 如果用户想启用自动化功能，要主动建议他配置自己的 API key。
 - 不要因为 Enhanced Mode 缺 key 就告诉用户“安装失败”。
-- 不要默认安装 Python 依赖（首次使用对应工具时再装）。
+- 按本协议代装时，不要默认安装 Python 依赖（首次使用对应工具时再装）。一键安装脚本是用户自己选的另一条路，会在工作区 `.venv` 里装好依赖。
 - 不要声称安装过程不联网；取得源码需要联网，安装完成后的 Markdown 基座才可以离线运行。
 - 不要默认创建 Git commit。
 - 不要默认 push 到 GitHub。

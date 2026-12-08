@@ -20,8 +20,9 @@ EXCLUDED_DIR_NAMES = {"__pycache__", ".ruff_cache", ".pytest_cache", ".mypy_cach
 EXCLUDED_FILE_NAMES = {".DS_Store", ".coverage"}
 
 
-# 用户自己 clone 的独立项目（INSTALL-FOR-AI.md Step 6.5），不属于 Hub 受管文件，升级时既不复制也不覆盖
-EXCLUDED_PREFIXES = {("tools", "value-reversion")}
+# 独立项目的 clone（策略可视化见 INSTALL-FOR-AI.md Step 6.5；AI Signal 由一键安装脚本放入），
+# 不属于 Hub 受管文件，升级时既不复制也不覆盖
+EXCLUDED_PREFIXES = {("tools", "value-reversion"), ("tools", "ai-signal")}
 
 
 def is_excluded(path: Path) -> bool:

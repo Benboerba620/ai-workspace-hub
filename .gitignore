@@ -14,6 +14,10 @@ config/*.md
 
 # 可选的价值回归项目（独立 git 仓库，INSTALL-FOR-AI.md Step 6.5 装在这里）
 /tools/value-reversion/
+# AI Signal（独立 git 仓库，一键安装时放在这里）
+/tools/ai-signal/
+# 一键安装脚本记下的工作区位置（每台电脑不同）
+/.hub-workspace
 
 # 回收站 / 临时
 _trash/

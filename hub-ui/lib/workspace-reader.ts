@@ -3,7 +3,7 @@ import path from 'node:path';
 import { readHypothesis, type HypothesisInfo } from './links.ts';
 
 export type WorkspaceItem = {
-  kind: 'research' | 'hypothesis' | 'evidence' | 'wiki' | 'daily-watch' | 'podcast' | 'trade-review';
+  kind: 'research' | 'hypothesis' | 'evidence' | 'wiki' | 'daily-watch' | 'podcast' | 'ai-signal' | 'trade-review';
   title: string;
   path: string;
   absolutePath: string;
@@ -57,6 +57,7 @@ const CONTENT_DIRS: Array<{ kind: WorkspaceItem['kind']; relative: string }> = [
   { kind: 'wiki', relative: 'wiki' },
   { kind: 'daily-watch', relative: 'output/daily-watch' },
   { kind: 'podcast', relative: 'output/pod2wiki' },
+  { kind: 'ai-signal', relative: 'output/ai-signal' },
   { kind: 'trade-review', relative: 'portfolio/journal' },
 ];
 

@@ -30,6 +30,7 @@
 | 知识复盘 / 提炼 / 加载规则 | `system/skills/knowledge-lifecycle.md` + `knowledge_lifecycle.py` | exploration 验证 → pattern → rule；按场景选择性加载 |
 | 快速筛选 | `system/skills/screen.md` | `output/screen/` |
 | 播客摄入 | `system/skills/podcast.md` | `wiki/sources/` + `wiki/raw/podcasts/` + `output/pod2wiki/` |
+| AI 一线日报 | `system/skills/ai-signal.md`（接线见 `system/integrations/ai-signal.md`） | `output/ai-signal/` |
 | 日报监控 | `system/skills/daily-watch.md`（接线细节见 `system/integrations/daily-watchlist.md`） | `output/daily-watch/` + `evidence/` + 假设引用 |
 | 管理股票池 | `system/skills/daily-watch-import.md` | `config/daily-watchlist-watchlist.md` |
 | 假设操作 | `system/skills/daily-watch-ht.md` | `hypothesis/` + `portfolio/` |
@@ -49,7 +50,7 @@
 | podcast | 播客/博客摄入 | `system/skills/podcast.md` | 当前 Agent 无需独立 Key；后台摘要需 Key |
 | daily-watch | 日报监控 | `system/skills/daily-watch.md` | 可选（tushare / FMP） |
 
-工具代码在 `tools/` 目录下。首次使用时 agent 检查依赖，缺什么用 `python3 -m pip install ...` 安装；如果环境只有 `python`，再替换成 `python -m pip ...`。
+工具代码在 `tools/` 目录下。首次使用时 agent 检查依赖，缺什么用 `python3 -m pip install ...` 安装；如果环境只有 `python`，再替换成 `python -m pip ...`。工作区根目录有 `.venv/`（一键安装脚本建的独立 Python 环境）时，所有 `python3` 命令换成 `.venv/bin/python`（Windows：`.venv\Scripts\python.exe`），依赖也装进它。
 
 ## 状态与确认
 

@@ -31,6 +31,23 @@ TEMPLATE_FILE_CANDIDATES = (
     "report-template.md",
 )
 
+def read_user_text(path: Path) -> str:
+    """读用户手改的配置和股票池。Windows 记事本可能存成带 BOM 的 UTF-8、UTF-16 或 GBK，都能读。"""
+    raw = path.read_bytes()
+    if raw.startswith((b"\xff\xfe", b"\xfe\xff")):
+        return raw.decode("utf-16")
+    try:
+        return raw.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        pass
+    try:
+        return raw.decode("gb18030")
+    except UnicodeDecodeError as exc:
+        raise ValueError(
+            f"{path} 不是 UTF-8 或 GBK 编码，读不出来。用记事本打开，另存为时编码选 UTF-8。"
+        ) from exc
+
+
 HYPOTHESIS_CONFIG_CANDIDATES = (
     "hypothesis-tracker.yaml",
 )

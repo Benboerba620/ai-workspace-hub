@@ -886,6 +886,13 @@
   .kv-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--gridline); flex-wrap: wrap; }
   .kv-row:last-child { border-bottom: none; padding-bottom: 0; }
   .kv-label { font-size: 13.5px; font-weight: 500; color: var(--text-primary); }
+  .guide summary { cursor: pointer; list-style: none; }
+  .guide summary::-webkit-details-marker { display: none; }
+  .guide-title { font-size: 13px; font-weight: 600; margin: 16px 0 6px; color: var(--text-secondary); }
+  ol.guide-steps { list-style: decimal; }
+  ul.guide-steps { list-style: disc; }
+  .guide-steps { margin: 0; padding-left: 20px; display: grid; gap: 8px; font-size: 13.5px; line-height: 1.6; }
+  .guide .link-btn { margin: 0 2px; }
   .kv-desc { font-size: 12px; color: var(--muted); }
   .path-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; color: var(--text-secondary); background: var(--surface-2); border: 1px solid var(--border); padding: 3px 8px; border-radius: 5px; word-break: break-all; }
   .input-row { display: flex; gap: 8px; width: 100%; margin-top: 8px; }

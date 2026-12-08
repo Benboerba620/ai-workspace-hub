@@ -119,6 +119,43 @@ class InstallWorkspaceTests(unittest.TestCase):
             with redirect_stdout(io.StringIO()):
                 self.assertEqual(CHECKER.check(target), 0)
 
+    def test_starter_installs_watchlist_and_linked_catl_example(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            plain = Path(tmp) / "plain"
+            INSTALLER.install(REPO_ROOT, plain, merge=False, name="P", primary_use="investing", wiki_root="./wiki")
+            self.assertFalse((plain / "hypothesis/H0-example-catl.md").exists())
+            self.assertNotIn("300750.SZ", (plain / "config/daily-watchlist-watchlist.md").read_text(encoding="utf-8"))
+
+            target = Path(tmp) / "starter"
+            INSTALLER.install(
+                REPO_ROOT, target, merge=False, name="S", primary_use="investing", wiki_root="./wiki", starter=True
+            )
+            watchlist = (target / "config/daily-watchlist-watchlist.md").read_text(encoding="utf-8")
+            self.assertIn("| 300750.SZ | 宁德时代 | CN |", watchlist)
+            self.assertTrue((target / "output/ai-signal").is_dir())
+            fronts = {}
+            for path in [
+                target / "hypothesis/H0-example-catl.md",
+                target / "output/research/R20261208-90-example-catl.md",
+                *sorted((target / "evidence/2026-12").glob("E-*-example-catl-*.md")),
+            ]:
+                fronts[path.name] = yaml.safe_load(path.read_text(encoding="utf-8").split("---")[1])
+            self.assertEqual(len(fronts), 6)
+            for front in fronts.values():
+                self.assertTrue(front["example"])
+                self.assertIn("300750.SZ", front["linked_entities"])
+            self.assertEqual(fronts["H0-example-catl.md"]["linked_research"], ["R20261208-90"])
+            for rel in [
+                "output/ai-signal/2026-12/2026-12-08.md",
+                "wiki/raw/podcasts/2026-12-08-sample-ai-infrastructure-podcast.md",
+                "wiki/sources/2026-12-08-sample-ai-infrastructure-podcast.md",
+                "wiki/concepts/AI推理与数据中心瓶颈.md",
+                "wiki/entities/300750.SZ.md",
+            ]:
+                front = yaml.safe_load((target / rel).read_text(encoding="utf-8").split("---")[1])
+                self.assertTrue(front["example"], rel)
+            self.assertFalse((plain / "wiki/entities/300750.SZ.md").exists())
+
     def test_checker_explains_builtin_tools_and_free_sources(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             target = Path(tmp) / "workspace"

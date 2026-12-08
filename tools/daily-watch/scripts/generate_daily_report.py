@@ -16,6 +16,7 @@ from dotenv import dotenv_values
 
 from workspace_paths import (
     find_workspace_root,
+    read_user_text,
     resolve_config_dir,
     resolve_config_path,
     resolve_env_path,
@@ -39,7 +40,7 @@ def load_env_file(env_path: Path) -> dict[str, str]:
     if not env_path.is_file():
         log(f"Warning: {env_path} not found; continuing without API keys")
         return {}
-    raw_text = env_path.read_text(encoding="utf-8-sig")
+    raw_text = read_user_text(env_path)
     parsed = dotenv_values(stream=StringIO(raw_text))
     values: dict[str, str] = {}
     for key, value in parsed.items():
@@ -52,8 +53,7 @@ def load_env_file(env_path: Path) -> dict[str, str]:
 
 
 def load_config(config_path: Path) -> dict[str, Any]:
-    with config_path.open("r", encoding="utf-8-sig") as handle:
-        payload = yaml.safe_load(handle) or {}
+    payload = yaml.safe_load(read_user_text(config_path)) or {}
     if not isinstance(payload, dict):
         raise ValueError(f"配置文件 {config_path} 必须是映射结构")
     return payload

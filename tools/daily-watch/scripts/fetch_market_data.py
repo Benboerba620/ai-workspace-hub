@@ -16,6 +16,7 @@ import requests
 import yaml
 from dotenv import dotenv_values
 from workspace_paths import (
+    read_user_text,
     find_workspace_root,
     resolve_config_dir,
     resolve_config_path,
@@ -46,15 +47,14 @@ def log(message: str) -> None:
     print(message, file=sys.stderr, flush=True)
 
 def load_config(config_path: Path) -> dict[str, Any]:
-    with config_path.open("r", encoding="utf-8") as handle:
-        data = yaml.safe_load(handle) or {}
+    data = yaml.safe_load(read_user_text(config_path)) or {}
     if not isinstance(data, dict):
         raise ValueError(f"Expected a mapping in {config_path}")
     return data
 
 
 def load_env_file(env_path: Path) -> None:
-    raw_text = env_path.read_text(encoding="utf-8-sig")
+    raw_text = read_user_text(env_path)
     parsed = dotenv_values(stream=StringIO(raw_text))
     for key, value in parsed.items():
         if value is not None and key not in os.environ:
@@ -104,45 +104,44 @@ def parse_watchlist(watchlist_path: Path) -> list[dict[str, str]]:
     entries: list[dict[str, str]] = []
     headers: list[str] | None = None
 
-    with watchlist_path.open("r", encoding="utf-8") as handle:
-        for line_number, line in enumerate(handle, start=1):
-            cells = parse_markdown_row(line)
-            if cells is None:
-                headers = None
-                continue
+    for line_number, line in enumerate(read_user_text(watchlist_path).splitlines(keepends=True), start=1):
+        cells = parse_markdown_row(line)
+        if cells is None:
+            headers = None
+            continue
 
-            normalized = [normalize_header(cell) for cell in cells]
-            if headers is None:
-                if all(column in normalized for column in REQUIRED_WATCHLIST_COLUMNS):
-                    headers = list(normalized)
-                continue
+        normalized = [normalize_header(cell) for cell in cells]
+        if headers is None:
+            if all(column in normalized for column in REQUIRED_WATCHLIST_COLUMNS):
+                headers = list(normalized)
+            continue
 
-            if is_separator_row(cells):
-                continue
+        if is_separator_row(cells):
+            continue
 
-            if len(cells) != len(headers):
-                log(
-                    f"Warning: skipping malformed watchlist row at {watchlist_path}:{line_number}"
-                )
-                continue
-
-            row = dict(zip(headers, cells))
-            ticker = row["ticker"].strip().upper()
-            if not ticker:
-                continue
-
-            entries.append(
-                {
-                    "ticker": ticker,
-                    "name": row["name"].strip(),
-                    "market": row["market"].strip(),
-                    "market_cap": row["market cap"].strip(),
-                    "category": row["category"].strip(),
-                    "tier": row.get("tier", "").strip().upper(),
-                    "hypothesis": row.get("hypothesis", "").strip(),
-                    "notes": row.get("notes", "").strip(),
-                }
+        if len(cells) != len(headers):
+            log(
+                f"Warning: skipping malformed watchlist row at {watchlist_path}:{line_number}"
             )
+            continue
+
+        row = dict(zip(headers, cells))
+        ticker = row["ticker"].strip().upper()
+        if not ticker:
+            continue
+
+        entries.append(
+            {
+                "ticker": ticker,
+                "name": row["name"].strip(),
+                "market": row["market"].strip(),
+                "market_cap": row["market cap"].strip(),
+                "category": row["category"].strip(),
+                "tier": row.get("tier", "").strip().upper(),
+                "hypothesis": row.get("hypothesis", "").strip(),
+                "notes": row.get("notes", "").strip(),
+            }
+        )
 
     if not entries:
         log(f"Warning: no watchlist entries found in {watchlist_path}")

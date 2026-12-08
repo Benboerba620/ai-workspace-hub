@@ -24,6 +24,12 @@
 - reads_from: `config/daily-watchlist-watchlist.md`, `wiki/entities/`, `wiki/concepts/`
 - writes_to: `output/daily-watch/`, `evidence/`, `hypothesis/`（引用）
 
+## ai-signal
+- status: `enabled`（代码是独立仓库，一键安装时放在 `./tools/ai-signal`）
+- skill: `system/skills/ai-signal.md`
+- 契约: `system/integrations/ai-signal.md`
+- writes_to: `output/ai-signal/`
+
 ## screen
 - status: `enabled`
 - skill: `system/skills/screen.md`

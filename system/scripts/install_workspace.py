@@ -26,6 +26,7 @@ DIRECTORIES = (
     "output/screen",
     "output/pod2wiki",
     "output/daily-watch",
+    "output/ai-signal",
     "workspace/monitoring",
     "workspace/archive",
     "hypothesis",
@@ -100,6 +101,11 @@ CONFIG_MAPPINGS = (
     ("tools/podcast/examples/config.ai-investing.yaml", "config/pod2wiki.config.yaml"),
     ("tools/podcast/.env.example", "config/pod2wiki.env"),
 )
+
+# 入门配置（--starter，一键安装默认开）：股票池换成入门版，另装一组宁德时代的完整示例。
+STARTER_WATCHLIST = "tools/daily-watch/config-examples/daily-watchlist.watchlist.starter.md"
+EMPTY_WATCHLIST = "tools/daily-watch/config-examples/daily-watchlist.watchlist.empty.md"
+STARTER_EXAMPLES = "examples/starter"
 
 OBSIDIAN_READING_HUB_MAPPINGS = (
     ("system/templates/reading-hub.base", "reading-hub.base"),
@@ -200,6 +206,7 @@ def install(
     primary_use: str,
     wiki_root: str,
     obsidian_reading_hub: bool = False,
+    starter: bool = False,
 ) -> tuple[int, int]:
     source_root = source_root.resolve()
     target_root = target_root.resolve()
@@ -223,6 +230,8 @@ def install(
     skipped = 0
     workspace_config_created = False
     for source_rel, target_rel in FILE_MAPPINGS + CONFIG_MAPPINGS:
+        if starter and source_rel == EMPTY_WATCHLIST:
+            source_rel = STARTER_WATCHLIST
         result = copy_file(source_root / source_rel, target_root / target_rel, merge)
         created += result == "created"
         skipped += result == "skipped"
@@ -232,6 +241,13 @@ def install(
     for source_rel, target_rel in DIRECTORY_MAPPINGS:
         new_count, skipped_count = copy_directory(
             source_root / source_rel, target_root / target_rel, merge
+        )
+        created += new_count
+        skipped += skipped_count
+
+    if starter:
+        new_count, skipped_count = copy_directory(
+            source_root / STARTER_EXAMPLES, target_root, merge
         )
         created += new_count
         skipped += skipped_count
@@ -274,6 +290,12 @@ def build_parser() -> argparse.ArgumentParser:
         help="Also install the Obsidian reading dashboard (reading-hub.base + reading-hub.md). "
         "Auto-enabled when the target already contains a .obsidian directory.",
     )
+    parser.add_argument(
+        "--starter",
+        action="store_true",
+        help="Starter setup: a 17-stock A/H/US watchlist and one worked example "
+        "(CATL research + hypothesis H0 + evidence). One-click installers turn this on.",
+    )
     return parser
 
 
@@ -288,6 +310,7 @@ def main() -> int:
             primary_use=args.primary_use,
             wiki_root=args.wiki_root,
             obsidian_reading_hub=args.obsidian_reading_hub,
+            starter=args.starter,
         )
     except (FileExistsError, FileNotFoundError, ValueError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)

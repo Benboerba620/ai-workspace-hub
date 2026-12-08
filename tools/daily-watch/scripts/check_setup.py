@@ -14,6 +14,7 @@ from io import StringIO
 from pathlib import Path
 
 from workspace_paths import (
+    read_user_text,
     CONFIG_FILE_CANDIDATES,
     ENV_FILE_CANDIDATES,
     WATCHLIST_FILE_CANDIDATES,
@@ -72,7 +73,7 @@ def flag_enabled(name: str) -> bool:
 
 
 def load_env_file(env_file: Path) -> None:
-    raw_text = env_file.read_text(encoding="utf-8-sig")
+    raw_text = read_user_text(env_file)
     try:
         from dotenv import dotenv_values
 

@@ -27,3 +27,55 @@ jobs:
       - run: python tools/podcast/scripts/fetch_podcasts.py --help
       - run: python tools/daily-watch/scripts/generate_daily_report.py --help
       - run: python tools/daily-watch/scripts/check_setup.py --init
+
+  # 一键安装脚本：在三个系统上从头装一遍（含 AI Signal、看板构建；策略可视化在它自己的 CI 里测）
+  one-click-install:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22.18"
+      - name: install.sh
+        if: runner.os != 'Windows'
+        run: bash install.sh --workspace "$RUNNER_TEMP/ws" --no-strategy --no-serve
+      - name: install.ps1
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          # Windows 这一格连策略可视化一起装，测嵌套调用它的 install.ps1
+          $env:HUB_WORKSPACE = "$env:RUNNER_TEMP\ws"; $env:HUB_NO_SERVE = '1'
+          iex ([IO.File]::ReadAllText("$PWD\install.ps1", [Text.Encoding]::UTF8))
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+      - name: 检查装出来的东西
+        shell: bash
+        run: |
+          WS="$RUNNER_TEMP/ws"
+          test -f "$WS/hypothesis/H0-example-catl.md"
+          grep -q "300750.SZ" "$WS/config/daily-watchlist-watchlist.md"
+          test -f "$WS/tools/ai-signal/scripts/prepare_digest.py"
+          test -f hub-ui/dist/index.html
+          test "$(head -n 1 .hub-workspace | tr -d '\r')" != ""
+          if [ -x "$WS/.venv/bin/python" ]; then PY="$WS/.venv/bin/python"; else PY="$WS/.venv/Scripts/python.exe"; fi
+          "$PY" "$WS/system/scripts/check_workspace.py" --root "$WS" | grep "Core Mode result: READY"
+      - name: Windows：策略可视化装好、hub.bat 能打开看板并连上工作区
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          $ws = "$env:RUNNER_TEMP\ws"
+          if (-not (Test-Path "$ws\tools\value-reversion\.venv\Scripts\python.exe")) { throw '策略可视化没装好' }
+          Start-Process -FilePath cmd.exe -ArgumentList '/c', "$PWD\hub.bat" -WindowStyle Hidden
+          $r = $null
+          for ($i = 0; $i -lt 60 -and -not $r; $i++) { Start-Sleep 2; try { $r = Invoke-RestMethod -TimeoutSec 2 http://127.0.0.1:3000/api/settings } catch {} }
+          if (-not $r) { throw 'hub.bat 没把看板开起来' }
+          if ([IO.Path]::GetFullPath($r.rootPath) -ne [IO.Path]::GetFullPath($ws)) { throw "看板读的是 $($r.rootPath)" }
+          $sig = Invoke-RestMethod http://127.0.0.1:3000/api/signals
+          if (-not $sig.installed) { throw '看板没找到策略可视化' }

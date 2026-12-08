@@ -26,8 +26,16 @@ const ICONS: Record<View, ReactElement> = {
 const NAV: Array<{ id: View; title: string }> = [
   { id: 'overview', title: '总览' }, { id: 'signals', title: '信号' }, { id: 'market', title: '市场' }, { id: 'reading', title: '阅读' }, { id: 'settings', title: '设置' },
 ];
-const LABELS: Record<string, string> = { '一手资料': '来源材料', research: '研究', hypothesis: '假设', evidence: '证据', wiki: '知识库', 'daily-watch': '日报', podcast: '播客', 'trade-review': '复盘' };
-const CAT_CLASS: Record<string, string> = { research: 'cat-research', hypothesis: 'cat-thesis', evidence: 'cat-evidence', wiki: 'cat-wiki', 'daily-watch': 'cat-daily', podcast: 'cat-podcast' };
+const GUIDE_LINES = [
+  '研究一家公司，同时帮我建立第一版研究偏好。公司是：____；我现在关注它是因为：____。',
+  '帮我改股票池：删掉____，加上____。',
+  '生成今天的行情日报。',
+  '生成今天的 AI 一线日报。',
+  '把 inbox 里的新材料整理进 wiki。',
+  '看看现在该做什么。',
+];
+const LABELS: Record<string, string> = { '一手资料': '来源材料', research: '研究', hypothesis: '假设', evidence: '证据', wiki: '知识库', 'daily-watch': '日报', podcast: '播客', 'ai-signal': 'AI 信号', 'trade-review': '复盘' };
+const CAT_CLASS: Record<string, string> = { research: 'cat-research', hypothesis: 'cat-thesis', evidence: 'cat-evidence', wiki: 'cat-wiki', 'daily-watch': 'cat-daily', podcast: 'cat-podcast', 'ai-signal': 'cat-podcast' };
 const pct = (value: number | null | undefined, digits = 2) => value == null ? '—' : `${value > 0 ? '+' : ''}${value.toFixed(digits)}%`;
 const num = (value: number | null | undefined, digits = 2) => value == null ? '—' : value.toLocaleString('zh-CN', { maximumFractionDigits: digits });
 const date = (value: string | null | undefined) => value ? value.replace('T', ' ').replace(/\.\d+Z$/, ' UTC') : '日期未提供';
@@ -175,6 +183,11 @@ export default function HomePage() {
   const copyPrompt = async (s: ValueStock) => {
     try { await navigator.clipboard.writeText(researchPrompt(s, signals?.asOf)); setCopied(s.symbol); }
     catch { setCopied(`fail:${s.symbol}`); }
+  };
+  const hasExample = !demo && (workspace?.hypotheses || []).some((h) => h.id === 'H0');
+  const copyLine = async (text: string) => {
+    try { await navigator.clipboard.writeText(text); setCopied(`line:${text}`); }
+    catch { setCopied(`fail:line:${text}`); }
   };
   const holdingHyp = (value: string) => {
     const ids = value.split(/[;,\s]+/).filter(Boolean);
@@ -485,6 +498,31 @@ export default function HomePage() {
       {view === 'settings' && <section className="page active">
         {topRow('设置')}
         <div className="settings-stack">
+          <details className="card guide" open={!workspace?.hypotheses?.some((h) => h.id !== 'H0')}>
+            <summary className="card-head"><h2 className="card-title">新手手册</h2><span className="card-sub">第一次用先看这里；点标题收起</span></summary>
+            <h3 className="guide-title">四步上手</h3>
+            <ol className="guide-steps">
+              {hasExample ? <li><b>看例子。</b>安装时附带了一组宁德时代的完整例子（一份研究、一条假设 H0、四条证据），一份 AI 一线日报和一个播客进 wiki 的示例。到<button type="button" className="link-btn" onClick={() => go('reading')}>「阅读」页</button>点开看它们怎么互相链接。生成过一次行情日报后，在<button type="button" className="link-btn" onClick={() => go('market')}>「市场」页</button>点宁德时代，能看到这家公司的研究、假设和证据都挂在一起。</li>
+                : <li><b>看例子。</b>{demo ? '现在是演示模式，各页的内容都是虚构的，只用来看界面。' : '这个工作区没有附带例子。'}用一键安装脚本装的工作区会附带一组宁德时代的完整例子（研究、假设 H0、四条证据）、一份 AI 一线日报和一个播客进 wiki 的示例，装好后用 hub.command / hub.bat 打开就能看到。</li>}
+              <li><b>改股票池。</b>{hasExample ? '入门股票池有 A 股、港股、美股共 17 只，' : '股票池'}在工作区的 <code className="path-code">config/daily-watchlist-watchlist.md</code>。删掉不关心的，加上自己的，或者直接跟 AI 说下面第 2 句话。</li>
+              <li><b>做第一份研究。</b>在工作区文件夹里打开你的 AI（Claude Code、Codex 等），复制下面第 1 句话发给它。研究写进「阅读」页，判断写成假设，以后的新证据挂到假设下面。</li>
+              <li><b>每天看一眼。</b>让 AI 生成行情日报和 AI 一线日报（第 3、4 句话），新内容会出现在「总览」和「阅读」页。看板每 30 秒自动重新读一次文件。</li>
+            </ol>
+            <h3 className="guide-title">每页干什么</h3>
+            <div className="kv-row"><div><div className="kv-label">总览</div><div className="kv-desc">持仓、假设确定性、待确认的事、最近新增的材料</div></div><button type="button" className="btn" onClick={() => go('overview')}>去看</button></div>
+            <div className="kv-row"><div><div className="kv-label">信号</div><div className="kv-desc">策略可视化（visual-stock）筛出的 A 股和港股：估值在自己 10 年低位、现金流过关的公司</div></div><button type="button" className="btn" onClick={() => go('signals')}>去看</button></div>
+            <div className="kv-row"><div><div className="kv-label">市场</div><div className="kv-desc">股票池和持仓的行情；点一只股票看它的研究、假设和证据</div></div><button type="button" className="btn" onClick={() => go('market')}>去看</button></div>
+            <div className="kv-row"><div><div className="kv-label">阅读</div><div className="kv-desc">研究、假设、证据、行情日报、播客、AI 一线日报，按时间排</div></div><button type="button" className="btn" onClick={() => go('reading')}>去看</button></div>
+            <h3 className="guide-title">常用的话（点「复制」，发给你的 AI）</h3>
+            {GUIDE_LINES.map((line, i) => <div className="kv-row" key={line}><div><div className="kv-label">{i + 1}. {line}</div></div><button type="button" className="btn" onClick={() => void copyLine(line)}>{copied === `line:${line}` ? '已复制' : copied === `fail:line:${line}` ? '复制失败，请手动选中' : '复制'}</button></div>)}
+            <h3 className="guide-title">出问题怎么办</h3>
+            <ul className="guide-steps">
+              <li>页面顶部写着「演示模式」：看板没找到你的工作区。用安装文件夹里的 <code className="path-code">hub.command</code>（Windows：<code className="path-code">hub.bat</code>）打开，或在下面「切换工作区」粘贴工作区路径。</li>
+              <li>「市场」页没有 A 股、港股行情：还没填 <code className="path-code">TUSHARE_TOKEN</code>。跟 AI 说「帮我配置 Tushare」，它会按工作区里的 DATA-SOURCES.md 带你做。美股不用 key。</li>
+              <li>「信号」页是空的：还没装策略可视化。重新运行一键安装脚本会补装；不想装可以不管。</li>
+              <li>别的问题：复制页面上的报错，加一句「看板出了这个问题，帮我修」发给 AI。</li>
+            </ul>
+          </details>
           <div className="card">
             <div className="card-head"><h2 className="card-title">读取来源</h2>{demo ? <span className="pill pill-warn">演示模式</span> : <span className="pill pill-ok">{remote ? '驾驶舱' : '本地工作区'}</span>}</div>
             <div className="kv-row"><div><div className="kv-label">当前位置</div><div className="kv-desc">看板只读取这里已有的文件</div></div><code className="path-code">{remote ? cockpit?.baseUrl : workspace?.rootPath || '读取中…'}</code></div>
